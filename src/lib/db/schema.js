@@ -12,35 +12,9 @@ import {
   index,
 } from "drizzle-orm/pg-core";
 
-export const buildings = pgTable("buildings", {
+export const jobRoles = pgTable("job_roles", {
   id: serial("id").primaryKey(),
   name: text("name").notNull().unique(),
-  latitude: doublePrecision("latitude").notNull(),
-  longitude: doublePrecision("longitude").notNull(),
-  radiusMeters: integer("radius_meters").notNull().default(150),
-  qrEnabled: boolean("qr_enabled").notNull().default(false),
-  qrSecretKey: text("qr_secret_key").notNull(),
-  qrRefreshSeconds: integer("qr_refresh_seconds").notNull().default(30),
-  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
-  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
-});
-
-export const divisions = pgTable("divisions", {
-  id: serial("id").primaryKey(),
-  buildingId: integer("building_id")
-    .notNull()
-    .references(() => buildings.id, { onDelete: "restrict" }),
-  name: text("name").notNull(),
-  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
-  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
-});
-
-export const groups = pgTable("groups", {
-  id: serial("id").primaryKey(),
-  divisionId: integer("division_id")
-    .notNull()
-    .references(() => divisions.id, { onDelete: "restrict" }),
-  name: text("name").notNull(),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 });
@@ -55,10 +29,8 @@ export const users = pgTable("users", {
   username: text("username").unique(), // synced with nip for Better Auth username plugin
   displayUsername: text("display_username"),
   nip: text("nip").notNull().unique(),
-  role: text("role").notNull().default("employee"), // employee | admin | super_admin
-  buildingId: integer("building_id").references(() => buildings.id, { onDelete: "set null" }),
-  divisionId: integer("division_id").references(() => divisions.id, { onDelete: "set null" }),
-  groupId: integer("group_id").references(() => groups.id, { onDelete: "set null" }),
+  role: text("role").notNull().default("employee"), // employee | admin | super_admin (RBAC)
+  jobRoleId: integer("job_role_id").references(() => jobRoles.id, { onDelete: "set null" }),
   workDurationMinutes: integer("work_duration_minutes").notNull().default(540),
   isActive: boolean("is_active").notNull().default(true),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
@@ -124,9 +96,6 @@ export const attendances = pgTable(
     clockInLng: doublePrecision("clock_in_lng"),
     clockInDevice: text("clock_in_device"), // mobile | desktop
     clockInMethod: text("clock_in_method"), // selfie_gps | selfie_qr
-    clockInBuildingId: integer("clock_in_building_id").references(() => buildings.id, {
-      onDelete: "set null",
-    }),
     clockOutLat: doublePrecision("clock_out_lat"),
     clockOutLng: doublePrecision("clock_out_lng"),
     inputSource: text("input_source").notNull().default("self"), // self | admin_override

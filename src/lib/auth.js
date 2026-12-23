@@ -28,9 +28,7 @@ export function getAuth() {
         additionalFields: {
           nip: { type: "string", required: true },
           role: { type: "string", required: true, defaultValue: "employee" },
-          buildingId: { type: "number", required: false },
-          divisionId: { type: "number", required: false },
-          groupId: { type: "number", required: false },
+          jobRoleId: { type: "number", required: false },
           workDurationMinutes: { type: "number", required: true, defaultValue: 540 },
           isActive: { type: "boolean", required: true, defaultValue: true },
         },

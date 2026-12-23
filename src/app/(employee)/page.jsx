@@ -171,10 +171,8 @@ export default function EmployeeHomePage() {
         <div className="mt-3 pt-3 border-t border-slate-100 flex flex-wrap gap-3 text-xs text-slate-600">
           <span className="flex items-center gap-1">
             <Building2 className="w-3.5 h-3.5 text-slate-400" />
-            {user?.building?.name || "Belum ditempatkan"}
+            Role: {user?.job_role?.name || "Belum ditentukan"}
           </span>
-          {user?.division && <span>• {user.division.name}</span>}
-          {user?.group && <span>• {user.group.name}</span>}
         </div>
       </div>
 

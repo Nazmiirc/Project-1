@@ -5,7 +5,7 @@ import { Download, KeyRound, Plus, Upload, X } from "lucide-react";
 
 export default function AdminEmployeesPage() {
   const [employees, setEmployees] = useState([]);
-  const [org, setOrg] = useState({ buildings: [], divisions: [], groups: [] });
+  const [roles, setRoles] = useState([]);
   const [q, setQ] = useState("");
   const [loading, setLoading] = useState(true);
 
@@ -22,9 +22,7 @@ export default function AdminEmployeesPage() {
     name: "",
     email: "",
     password: "",
-    building_id: "",
-    division_id: "",
-    group_id: "",
+    job_role_id: "",
     work_duration_minutes: 540,
   });
 
@@ -37,7 +35,7 @@ export default function AdminEmployeesPage() {
       fetch("/api/organization").then((r) => r.json()),
     ]);
     setEmployees(empRes.data || []);
-    setOrg(orgRes || { buildings: [], divisions: [], groups: [] });
+    setRoles(orgRes?.roles || []);
     setLoading(false);
   }, [q]);
 
@@ -53,9 +51,7 @@ export default function AdminEmployeesPage() {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         ...form,
-        building_id: form.building_id ? Number(form.building_id) : null,
-        division_id: form.division_id ? Number(form.division_id) : null,
-        group_id: form.group_id ? Number(form.group_id) : null,
+        job_role_id: form.job_role_id ? Number(form.job_role_id) : null,
       }),
     });
     const json = await res.json();
@@ -68,9 +64,7 @@ export default function AdminEmployeesPage() {
         name: "",
         email: "",
         password: "",
-        building_id: "",
-        division_id: "",
-        group_id: "",
+        job_role_id: "",
         work_duration_minutes: 540,
       });
       await loadData();
@@ -122,7 +116,7 @@ export default function AdminEmployeesPage() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-xl font-bold text-slate-900">Data Karyawan</h1>
-          <p className="text-sm text-slate-500">Kelola akun karyawan, penempatan unit, & impor massal</p>
+          <p className="text-sm text-slate-500">Kelola akun karyawan, role, & impor massal</p>
         </div>
         <div className="flex flex-wrap gap-2">
           <a
@@ -180,7 +174,7 @@ export default function AdminEmployeesPage() {
                 <tr>
                   <th className="px-4 py-3">NIP</th>
                   <th className="px-4 py-3">Nama & Email</th>
-                  <th className="px-4 py-3">Penempatan</th>
+                  <th className="px-4 py-3">Role</th>
                   <th className="px-4 py-3">Wajib Kerja</th>
                   <th className="px-4 py-3">Status</th>
                   <th className="px-4 py-3 text-right">Aksi</th>
@@ -194,8 +188,8 @@ export default function AdminEmployeesPage() {
                       <div className="font-medium text-slate-900">{emp.name}</div>
                       <div className="text-xs text-slate-500">{emp.email}</div>
                     </td>
-                    <td className="px-4 py-3 text-xs text-slate-600">
-                      {emp.buildingName || "-"} • {emp.divisionName || "-"} • {emp.groupName || "-"}
+                    <td className="px-4 py-3 text-xs text-slate-700 font-medium">
+                      {emp.jobRoleName || "-"}
                     </td>
                     <td className="px-4 py-3 text-xs">{emp.workDurationMinutes} menit</td>
                     <td className="px-4 py-3">
@@ -237,7 +231,6 @@ export default function AdminEmployeesPage() {
         )}
       </div>
 
-      {/* Create Modal */}
       {createOpen && (
         <div className="fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-4">
           <form onSubmit={handleCreate} className="bg-white rounded-2xl max-w-md w-full p-5 space-y-3">
@@ -279,33 +272,13 @@ export default function AdminEmployeesPage() {
               className="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm"
             />
             <select
-              value={form.building_id}
-              onChange={(e) => setForm({ ...form, building_id: e.target.value })}
+              value={form.job_role_id}
+              onChange={(e) => setForm({ ...form, job_role_id: e.target.value })}
               className="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm"
             >
-              <option value="">Pilih Gedung</option>
-              {org.buildings.map((b) => (
-                <option key={b.id} value={b.id}>{b.name}</option>
-              ))}
-            </select>
-            <select
-              value={form.division_id}
-              onChange={(e) => setForm({ ...form, division_id: e.target.value })}
-              className="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm"
-            >
-              <option value="">Pilih Divisi</option>
-              {org.divisions.map((d) => (
-                <option key={d.id} value={d.id}>{d.name}</option>
-              ))}
-            </select>
-            <select
-              value={form.group_id}
-              onChange={(e) => setForm({ ...form, group_id: e.target.value })}
-              className="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm"
-            >
-              <option value="">Pilih Group</option>
-              {org.groups.map((g) => (
-                <option key={g.id} value={g.id}>{g.name}</option>
+              <option value="">Pilih Role</option>
+              {roles.map((r) => (
+                <option key={r.id} value={r.id}>{r.name}</option>
               ))}
             </select>
             <button
@@ -318,7 +291,6 @@ export default function AdminEmployeesPage() {
         </div>
       )}
 
-      {/* Reset Password Modal */}
       {resetTarget && (
         <div className="fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-4">
           <form onSubmit={handleResetPassword} className="bg-white rounded-2xl max-w-sm w-full p-5 space-y-4">
@@ -347,7 +319,6 @@ export default function AdminEmployeesPage() {
         </div>
       )}
 
-      {/* Bulk Import Modal */}
       {importOpen && (
         <div className="fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-4">
           <form onSubmit={handleBulkImport} className="bg-white rounded-2xl max-w-md w-full p-5 space-y-4">

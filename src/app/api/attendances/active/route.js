@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { and, desc, eq } from "drizzle-orm";
 import { requireAuth } from "@/lib/guards";
 import { db } from "@/lib/db";
-import { attendances, buildings, divisions, groups } from "@/lib/db/schema";
+import { attendances, jobRoles } from "@/lib/db/schema";
 import { getSystemSettings } from "@/lib/settings";
 import { toWibDateString } from "@/lib/time";
 
@@ -28,22 +28,10 @@ export async function GET() {
     .where(and(eq(attendances.userId, user.id), eq(attendances.attendanceDate, todayWib)))
     .limit(1);
 
-  let building = null;
-  if (user.buildingId) {
-    const [b] = await db.select().from(buildings).where(eq(buildings.id, user.buildingId)).limit(1);
-    building = b || null;
-  }
-
-  let division = null;
-  if (user.divisionId) {
-    const [d] = await db.select().from(divisions).where(eq(divisions.id, user.divisionId)).limit(1);
-    division = d || null;
-  }
-
-  let group = null;
-  if (user.groupId) {
-    const [g] = await db.select().from(groups).where(eq(groups.id, user.groupId)).limit(1);
-    group = g || null;
+  let jobRole = null;
+  if (user.jobRoleId) {
+    const [r] = await db.select().from(jobRoles).where(eq(jobRoles.id, user.jobRoleId)).limit(1);
+    jobRole = r || null;
   }
 
   let remainingSeconds = 0;
@@ -61,9 +49,6 @@ export async function GET() {
     }
   }
 
-  const qrActiveForUser =
-    settings.globalQrMode !== "off" && Boolean(building?.qrEnabled);
-
   return NextResponse.json({
     server_now: serverNow.toISOString(),
     today_wib: todayWib,
@@ -74,15 +59,13 @@ export async function GET() {
       email: user.email,
       role: user.role,
       work_duration_minutes: user.workDurationMinutes,
-      building: building ? { id: building.id, name: building.name } : null,
-      division: division ? { id: division.id, name: division.name } : null,
-      group: group ? { id: group.id, name: group.name } : null,
+      job_role: jobRole ? { id: jobRole.id, name: jobRole.name } : null,
     },
     active_session: openSession || null,
     today_record: todayRecord || null,
     remaining_seconds: remainingSeconds,
     can_clock_out: canClockOut,
     is_stale: isStale,
-    qr_mode: qrActiveForUser ? settings.globalQrMode : "off",
+    qr_mode: "off",
   });
 }

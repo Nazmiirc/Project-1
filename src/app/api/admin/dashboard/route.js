@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { and, eq } from "drizzle-orm";
 import { requireRole } from "@/lib/guards";
 import { db } from "@/lib/db";
-import { attendances, buildings, divisions, groups, users } from "@/lib/db/schema";
+import { attendances, jobRoles, users } from "@/lib/db/schema";
 import { getSystemSettings } from "@/lib/settings";
 import { toWibDateString } from "@/lib/time";
 
@@ -12,14 +12,14 @@ export async function GET(request) {
 
   const { searchParams } = new URL(request.url);
   const date = searchParams.get("date") || toWibDateString(new Date());
-  const buildingId = searchParams.get("building_id");
+  const jobRoleId = searchParams.get("job_role_id");
 
   const settings = await getSystemSettings();
   const staleCutoff = new Date(Date.now() - settings.staleSessionHours * 3600 * 1000);
 
   const userConditions = [eq(users.isActive, true)];
-  if (buildingId) {
-    userConditions.push(eq(users.buildingId, Number(buildingId)));
+  if (jobRoleId) {
+    userConditions.push(eq(users.jobRoleId, Number(jobRoleId)));
   }
 
   const activeUsers = await db
@@ -27,9 +27,7 @@ export async function GET(request) {
       id: users.id,
       nip: users.nip,
       name: users.name,
-      buildingId: users.buildingId,
-      divisionId: users.divisionId,
-      groupId: users.groupId,
+      jobRoleId: users.jobRoleId,
     })
     .from(users)
     .where(and(...userConditions));
@@ -39,7 +37,6 @@ export async function GET(request) {
     .from(attendances)
     .where(eq(attendances.attendanceDate, date));
 
-  // Also fetch any OPEN sessions across all dates that are stale (lupa clock-out)
   const openSessions = await db
     .select({
       id: attendances.id,
@@ -50,20 +47,16 @@ export async function GET(request) {
       clockInDevice: attendances.clockInDevice,
       userName: users.name,
       userNip: users.nip,
-      buildingId: users.buildingId,
-      buildingName: buildings.name,
-      divisionName: divisions.name,
-      groupName: groups.name,
+      jobRoleId: users.jobRoleId,
+      jobRoleName: jobRoles.name,
     })
     .from(attendances)
     .innerJoin(users, eq(attendances.userId, users.id))
-    .leftJoin(buildings, eq(users.buildingId, buildings.id))
-    .leftJoin(divisions, eq(users.divisionId, divisions.id))
-    .leftJoin(groups, eq(users.groupId, groups.id))
+    .leftJoin(jobRoles, eq(users.jobRoleId, jobRoles.id))
     .where(eq(attendances.status, "OPEN"));
 
-  const filteredOpen = buildingId
-    ? openSessions.filter((s) => s.buildingId === Number(buildingId))
+  const filteredOpen = jobRoleId
+    ? openSessions.filter((s) => s.jobRoleId === Number(jobRoleId))
     : openSessions;
 
   const staleAlerts = filteredOpen.filter(

@@ -71,9 +71,7 @@ describe("Excel 2-Sheet Export", () => {
         id: "u1",
         nip: "EMP001",
         name: "Budi",
-        divisionName: "Divisi 1",
-        groupName: "Group A",
-        buildingName: "Gedung A",
+        jobRoleName: "Dancer",
       },
     ];
     const logs = [
@@ -94,9 +92,7 @@ describe("Excel 2-Sheet Export", () => {
         adminNote: null,
         nip: "EMP001",
         name: "Budi",
-        divisionName: "Divisi 1",
-        groupName: "Group A",
-        buildingName: "Gedung A",
+        jobRoleName: "Dancer",
       },
     ];
 

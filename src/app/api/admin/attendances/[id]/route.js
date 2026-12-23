@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { desc, eq } from "drizzle-orm";
 import { requireRole } from "@/lib/guards";
 import { db } from "@/lib/db";
-import { attendanceAuditLogs, attendances, buildings, divisions, groups, users } from "@/lib/db/schema";
+import { attendanceAuditLogs, attendances, jobRoles, users } from "@/lib/db/schema";
 import { writeAuditLog } from "@/lib/audit";
 import { computeWorkDuration } from "@/lib/time";
 import { editAttendanceSchema } from "@/lib/validators/admin";
@@ -24,15 +24,11 @@ export async function GET(_request, { params }) {
         email: users.email,
         workDurationMinutes: users.workDurationMinutes,
       },
-      buildingName: buildings.name,
-      divisionName: divisions.name,
-      groupName: groups.name,
+      jobRoleName: jobRoles.name,
     })
     .from(attendances)
     .innerJoin(users, eq(attendances.userId, users.id))
-    .leftJoin(buildings, eq(users.buildingId, buildings.id))
-    .leftJoin(divisions, eq(users.divisionId, divisions.id))
-    .leftJoin(groups, eq(users.groupId, groups.id))
+    .leftJoin(jobRoles, eq(users.jobRoleId, jobRoles.id))
     .where(eq(attendances.id, attendanceId))
     .limit(1);
 

@@ -60,11 +60,10 @@ export default function AdminLayout({ children }) {
   ];
 
   const superNav = [
-    { href: "/super/organization", label: "Gedung, Divisi & Group", icon: Building2 },
+    { href: "/super/organization", label: "Master Role Karyawan", icon: Building2 },
     { href: "/super/admins", label: "Akun & Role Admin", icon: ShieldCheck },
     { href: "/super/settings", label: "Pengaturan Global", icon: Settings },
     { href: "/super/audit-logs", label: "Audit Log", icon: ScrollText },
-    { href: "/super/qr-display", label: "Display QR Gedung", icon: QrCode },
   ];
 
   return (

@@ -9,18 +9,15 @@ export default function AdminAttendancesPage() {
   const today = toWibDateString(new Date());
   const [from, setFrom] = useState(today);
   const [to, setTo] = useState(today);
-  const [buildingId, setBuildingId] = useState("");
-  const [divisionId, setDivisionId] = useState("");
-  const [groupId, setGroupId] = useState("");
+  const [jobRoleId, setJobRoleId] = useState("");
   const [status, setStatus] = useState("ALL");
   const [q, setQ] = useState("");
 
-  const [org, setOrg] = useState({ buildings: [], divisions: [], groups: [] });
+  const [roles, setRoles] = useState([]);
   const [employees, setEmployees] = useState([]);
   const [rows, setRows] = useState([]);
   const [loading, setLoading] = useState(true);
 
-  // Modals
   const [photoModal, setPhotoModal] = useState({ open: false, url: "", title: "", error: "" });
   const [overrideModal, setOverrideModal] = useState(null);
   const [manualModal, setManualModal] = useState(false);
@@ -41,7 +38,7 @@ export default function AdminAttendancesPage() {
       fetch("/api/organization").then((r) => (r.ok ? r.json() : null)),
       fetch("/api/admin/employees?is_active=true").then((r) => (r.ok ? r.json() : null)),
     ]).then(([orgData, empData]) => {
-      if (orgData) setOrg(orgData);
+      if (orgData?.roles) setRoles(orgData.roles);
       if (empData?.data) setEmployees(empData.data);
     });
   }, []);
@@ -49,9 +46,7 @@ export default function AdminAttendancesPage() {
   const loadData = useCallback(async () => {
     setLoading(true);
     const params = new URLSearchParams({ from, to });
-    if (buildingId) params.set("building_id", buildingId);
-    if (divisionId) params.set("division_id", divisionId);
-    if (groupId) params.set("group_id", groupId);
+    if (jobRoleId) params.set("job_role_id", jobRoleId);
     if (status && status !== "ALL") params.set("status", status);
     if (q.trim()) params.set("q", q.trim());
 
@@ -62,7 +57,7 @@ export default function AdminAttendancesPage() {
     } finally {
       setLoading(false);
     }
-  }, [from, to, buildingId, divisionId, groupId, status, q]);
+  }, [from, to, jobRoleId, status, q]);
 
   useEffect(() => {
     loadData();
@@ -199,8 +194,7 @@ export default function AdminAttendancesPage() {
         </button>
       </div>
 
-      {/* Filters */}
-      <div className="bg-white rounded-xl border border-slate-200 p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-7 gap-3">
+      <div className="bg-white rounded-xl border border-slate-200 p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
         <input
           type="date"
           value={from}
@@ -214,38 +208,14 @@ export default function AdminAttendancesPage() {
           className="px-3 py-1.5 rounded-lg border border-slate-300 text-sm"
         />
         <select
-          value={buildingId}
-          onChange={(e) => setBuildingId(e.target.value)}
+          value={jobRoleId}
+          onChange={(e) => setJobRoleId(e.target.value)}
           className="px-3 py-1.5 rounded-lg border border-slate-300 text-sm"
         >
-          <option value="">Semua Gedung</option>
-          {org.buildings.map((b) => (
-            <option key={b.id} value={b.id}>
-              {b.name}
-            </option>
-          ))}
-        </select>
-        <select
-          value={divisionId}
-          onChange={(e) => setDivisionId(e.target.value)}
-          className="px-3 py-1.5 rounded-lg border border-slate-300 text-sm"
-        >
-          <option value="">Semua Divisi</option>
-          {org.divisions.map((d) => (
-            <option key={d.id} value={d.id}>
-              {d.name}
-            </option>
-          ))}
-        </select>
-        <select
-          value={groupId}
-          onChange={(e) => setGroupId(e.target.value)}
-          className="px-3 py-1.5 rounded-lg border border-slate-300 text-sm"
-        >
-          <option value="">Semua Group</option>
-          {org.groups.map((g) => (
-            <option key={g.id} value={g.id}>
-              {g.name}
+          <option value="">Semua Role</option>
+          {roles.map((r) => (
+            <option key={r.id} value={r.id}>
+              {r.name}
             </option>
           ))}
         </select>
@@ -275,7 +245,6 @@ export default function AdminAttendancesPage() {
         </div>
       </div>
 
-      {/* Table */}
       <div className="bg-white rounded-xl border border-slate-200 overflow-hidden">
         {loading ? (
           <div className="p-8 text-center text-sm text-slate-500">Memuat data absensi...</div>
@@ -288,7 +257,7 @@ export default function AdminAttendancesPage() {
                 <tr>
                   <th className="px-4 py-3">Tanggal</th>
                   <th className="px-4 py-3">Karyawan</th>
-                  <th className="px-4 py-3">Unit</th>
+                  <th className="px-4 py-3">Role</th>
                   <th className="px-4 py-3">Masuk - Pulang</th>
                   <th className="px-4 py-3">Durasi</th>
                   <th className="px-4 py-3">Status</th>
@@ -304,12 +273,7 @@ export default function AdminAttendancesPage() {
                       <div className="font-medium text-slate-900">{r.name}</div>
                       <div className="text-xs text-slate-500">{r.nip}</div>
                     </td>
-                    <td className="px-4 py-3 text-xs text-slate-600">
-                      <div>{r.buildingName || "-"}</div>
-                      <div className="text-slate-400">
-                        {r.divisionName || "-"} / {r.groupName || "-"}
-                      </div>
-                    </td>
+                    <td className="px-4 py-3 text-xs text-slate-600">{r.jobRoleName || "-"}</td>
                     <td className="px-4 py-3 whitespace-nowrap text-xs">
                       {formatWibTime(r.clockInAt)} - {formatWibTime(r.clockOutAt)}
                       <div className="text-[11px] text-slate-400">
@@ -374,7 +338,6 @@ export default function AdminAttendancesPage() {
         )}
       </div>
 
-      {/* Photo Modal */}
       {photoModal.open && (
         <div className="fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-4">
           <div className="bg-white rounded-2xl max-w-md w-full p-4 space-y-3">
@@ -392,13 +355,12 @@ export default function AdminAttendancesPage() {
             ) : photoModal.url ? (
               <img src={photoModal.url} alt="Selfie Clock-In" className="w-full rounded-xl" />
             ) : (
-              <div className="p-8 text-center text-xs text-slate-500">Memuat signed URL...</div>
+              <div className="p-8 text-center text-xs text-slate-500">Memuat foto...</div>
             )}
           </div>
         </div>
       )}
 
-      {/* Override / Edit Modal */}
       {overrideModal && (
         <div className="fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-4">
           <form
@@ -494,7 +456,6 @@ export default function AdminAttendancesPage() {
         </div>
       )}
 
-      {/* Manual Status Modal */}
       {manualModal && (
         <div className="fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-4">
           <form

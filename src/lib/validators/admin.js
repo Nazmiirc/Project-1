@@ -28,9 +28,7 @@ export const createEmployeeSchema = z.object({
   name: z.string().trim().min(2, "Nama wajib diisi"),
   email: z.string().email("Email tidak valid"),
   password: z.string().min(6, "Password minimal 6 karakter"),
-  building_id: z.coerce.number().int().positive().nullable().optional(),
-  division_id: z.coerce.number().int().positive().nullable().optional(),
-  group_id: z.coerce.number().int().positive().nullable().optional(),
+  job_role_id: z.coerce.number().int().positive().nullable().optional(),
   work_duration_minutes: z.coerce.number().int().min(60).max(1440).default(540),
 });
 
@@ -38,9 +36,7 @@ export const updateEmployeeSchema = z.object({
   name: z.string().trim().min(2).optional(),
   email: z.string().email().optional(),
   nip: z.string().trim().min(2).optional(),
-  building_id: z.coerce.number().int().positive().nullable().optional(),
-  division_id: z.coerce.number().int().positive().nullable().optional(),
-  group_id: z.coerce.number().int().positive().nullable().optional(),
+  job_role_id: z.coerce.number().int().positive().nullable().optional(),
   work_duration_minutes: z.coerce.number().int().min(60).max(1440).optional(),
   is_active: z.boolean().optional(),
 });
@@ -49,23 +45,8 @@ export const resetPasswordSchema = z.object({
   new_password: z.string().min(6, "Password baru minimal 6 karakter"),
 });
 
-export const buildingSchema = z.object({
-  name: z.string().trim().min(2),
-  latitude: z.coerce.number().min(-90).max(90),
-  longitude: z.coerce.number().min(-180).max(180),
-  radius_meters: z.coerce.number().int().min(10).max(5000).default(150),
-  qr_enabled: z.boolean().default(false),
-  qr_refresh_seconds: z.coerce.number().int().min(10).max(120).default(30),
-});
-
-export const divisionSchema = z.object({
-  building_id: z.coerce.number().int().positive(),
-  name: z.string().trim().min(2),
-});
-
-export const groupSchema = z.object({
-  division_id: z.coerce.number().int().positive(),
-  name: z.string().trim().min(2),
+export const jobRoleSchema = z.object({
+  name: z.string().trim().min(2, "Nama role minimal 2 karakter"),
 });
 
 export const settingsSchema = z.object({

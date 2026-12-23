@@ -41,9 +41,7 @@ export async function PATCH(request, { params }) {
       updateValues.nip = d.nip;
       updateValues.username = d.nip;
     }
-    if (d.building_id !== undefined) updateValues.buildingId = d.building_id;
-    if (d.division_id !== undefined) updateValues.divisionId = d.division_id;
-    if (d.group_id !== undefined) updateValues.groupId = d.group_id;
+    if (d.job_role_id !== undefined) updateValues.jobRoleId = d.job_role_id;
     if (d.work_duration_minutes !== undefined) {
       updateValues.workDurationMinutes = d.work_duration_minutes;
     }

@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { and, asc, eq, gte, lte } from "drizzle-orm";
 import { requireRole } from "@/lib/guards";
 import { db } from "@/lib/db";
-import { attendances, buildings, divisions, groups, users } from "@/lib/db/schema";
+import { attendances, jobRoles, users } from "@/lib/db/schema";
 import { getSystemSettings } from "@/lib/settings";
 import { buildAttendanceWorkbookBuffer } from "@/lib/excel";
 import { toWibDateString } from "@/lib/time";
@@ -15,30 +15,22 @@ export async function GET(request) {
   const today = toWibDateString(new Date());
   const from = searchParams.get("from") || today;
   const to = searchParams.get("to") || from;
-  const buildingId = searchParams.get("building_id");
-  const divisionId = searchParams.get("division_id");
-  const groupId = searchParams.get("group_id");
+  const jobRoleId = searchParams.get("job_role_id");
 
   const settings = await getSystemSettings();
 
   const userConditions = [eq(users.isActive, true)];
-  if (buildingId) userConditions.push(eq(users.buildingId, Number(buildingId)));
-  if (divisionId) userConditions.push(eq(users.divisionId, Number(divisionId)));
-  if (groupId) userConditions.push(eq(users.groupId, Number(groupId)));
+  if (jobRoleId) userConditions.push(eq(users.jobRoleId, Number(jobRoleId)));
 
   const employeeRows = await db
     .select({
       id: users.id,
       nip: users.nip,
       name: users.name,
-      buildingName: buildings.name,
-      divisionName: divisions.name,
-      groupName: groups.name,
+      jobRoleName: jobRoles.name,
     })
     .from(users)
-    .leftJoin(buildings, eq(users.buildingId, buildings.id))
-    .leftJoin(divisions, eq(users.divisionId, divisions.id))
-    .leftJoin(groups, eq(users.groupId, groups.id))
+    .leftJoin(jobRoles, eq(users.jobRoleId, jobRoles.id))
     .where(and(...userConditions))
     .orderBy(asc(users.name));
 
@@ -46,9 +38,7 @@ export async function GET(request) {
     gte(attendances.attendanceDate, from),
     lte(attendances.attendanceDate, to),
   ];
-  if (buildingId) logConditions.push(eq(users.buildingId, Number(buildingId)));
-  if (divisionId) logConditions.push(eq(users.divisionId, Number(divisionId)));
-  if (groupId) logConditions.push(eq(users.groupId, Number(groupId)));
+  if (jobRoleId) logConditions.push(eq(users.jobRoleId, Number(jobRoleId)));
 
   const logRows = await db
     .select({
@@ -68,15 +58,11 @@ export async function GET(request) {
       adminNote: attendances.adminNote,
       nip: users.nip,
       name: users.name,
-      buildingName: buildings.name,
-      divisionName: divisions.name,
-      groupName: groups.name,
+      jobRoleName: jobRoles.name,
     })
     .from(attendances)
     .innerJoin(users, eq(attendances.userId, users.id))
-    .leftJoin(buildings, eq(users.buildingId, buildings.id))
-    .leftJoin(divisions, eq(users.divisionId, divisions.id))
-    .leftJoin(groups, eq(users.groupId, groups.id))
+    .leftJoin(jobRoles, eq(users.jobRoleId, jobRoles.id))
     .where(and(...logConditions))
     .orderBy(asc(attendances.attendanceDate), asc(users.name));
 

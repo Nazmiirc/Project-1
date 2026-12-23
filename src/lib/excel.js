@@ -12,7 +12,7 @@ const STATUS_LABELS = {
 };
 
 /**
- * Generate 2-sheet Excel (.xlsx) workbook buffer matching PRD 7.2:
+ * Generate 2-sheet Excel (.xlsx) workbook buffer:
  * Sheet 1: Rekap Karyawan
  * Sheet 2: Log Detail Harian
  *
@@ -29,15 +29,12 @@ export async function buildAttendanceWorkbookBuffer(employees, logs, staleSessio
   const nowMs = Date.now();
   const staleMs = staleSessionHours * 3600 * 1000;
 
-  // Aggregate per employee
   const summaryMap = new Map();
   for (const emp of employees) {
     summaryMap.set(emp.id, {
       nip: emp.nip,
       name: emp.name,
-      divisionName: emp.divisionName || "-",
-      groupName: emp.groupName || "-",
-      buildingName: emp.buildingName || "-",
+      jobRoleName: emp.jobRoleName || "-",
       presentCount: 0,
       underHoursCount: 0,
       incompleteCount: 0,
@@ -80,9 +77,7 @@ export async function buildAttendanceWorkbookBuffer(employees, logs, staleSessio
   sheet1.columns = [
     { header: "NIP", key: "nip", width: 16 },
     { header: "Nama", key: "name", width: 26 },
-    { header: "Divisi", key: "divisionName", width: 18 },
-    { header: "Group", key: "groupName", width: 18 },
-    { header: "Gedung", key: "buildingName", width: 18 },
+    { header: "Role", key: "jobRoleName", width: 20 },
     { header: "Total Hadir (>= 9 jam)", key: "presentCount", width: 22 },
     { header: "Kurang Jam (Override)", key: "underHoursCount", width: 22 },
     { header: "Belum Clock-Out", key: "incompleteCount", width: 18 },
@@ -99,9 +94,7 @@ export async function buildAttendanceWorkbookBuffer(employees, logs, staleSessio
     sheet1.addRow({
       nip: rec.nip,
       name: rec.name,
-      divisionName: rec.divisionName,
-      groupName: rec.groupName,
-      buildingName: rec.buildingName,
+      jobRoleName: rec.jobRoleName,
       presentCount: rec.presentCount,
       underHoursCount: rec.underHoursCount,
       incompleteCount: rec.incompleteCount,
@@ -119,9 +112,7 @@ export async function buildAttendanceWorkbookBuffer(employees, logs, staleSessio
     { header: "Tanggal", key: "attendanceDate", width: 14 },
     { header: "NIP", key: "nip", width: 16 },
     { header: "Nama", key: "name", width: 26 },
-    { header: "Divisi", key: "divisionName", width: 18 },
-    { header: "Group", key: "groupName", width: 18 },
-    { header: "Gedung Terdaftar", key: "buildingName", width: 18 },
+    { header: "Role", key: "jobRoleName", width: 20 },
     { header: "Jam Masuk", key: "clockIn", width: 14 },
     { header: "Jam Pulang", key: "clockOut", width: 14 },
     { header: "Durasi (Jam:Menit)", key: "duration", width: 18 },
@@ -147,9 +138,7 @@ export async function buildAttendanceWorkbookBuffer(employees, logs, staleSessio
       attendanceDate: log.attendanceDate,
       nip: log.nip,
       name: log.name,
-      divisionName: log.divisionName || "-",
-      groupName: log.groupName || "-",
-      buildingName: log.buildingName || "-",
+      jobRoleName: log.jobRoleName || "-",
       clockIn: log.clockInAt ? formatWibTime(log.clockInAt) : "-",
       clockOut: log.clockOutAt ? formatWibTime(log.clockOutAt) : "-",
       duration: formatMinutesToHHMM(log.durationMinutes),
@@ -181,7 +170,7 @@ export async function buildAttendanceWorkbookBuffer(employees, logs, staleSessio
 }
 
 /**
- * Generate an Excel template for bulk importing >100 employees.
+ * Generate an Excel template for bulk importing employees.
  * @returns {Promise<Buffer>}
  */
 export async function buildEmployeeImportTemplateBuffer() {
@@ -192,9 +181,7 @@ export async function buildEmployeeImportTemplateBuffer() {
     { header: "name", key: "name", width: 28 },
     { header: "email", key: "email", width: 30 },
     { header: "password", key: "password", width: 18 },
-    { header: "building", key: "building", width: 20 },
-    { header: "division", key: "division", width: 20 },
-    { header: "group", key: "group", width: 20 },
+    { header: "role", key: "role", width: 20 },
     { header: "work_duration_minutes", key: "work_duration_minutes", width: 22 },
   ];
   sheet.getRow(1).font = { bold: true };
@@ -203,9 +190,7 @@ export async function buildEmployeeImportTemplateBuffer() {
     name: "Budi Santoso",
     email: "budi.santoso@perusahaan.co.id",
     password: "Password123!",
-    building: "Gedung A",
-    division: "Divisi Produksi",
-    group: "Group Alpha",
+    role: "Dancer",
     work_duration_minutes: 540,
   });
   const arrayBuffer = await workbook.xlsx.writeBuffer();

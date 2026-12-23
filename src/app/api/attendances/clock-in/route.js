@@ -2,11 +2,9 @@ import { NextResponse } from "next/server";
 import { and, eq } from "drizzle-orm";
 import { requireAuth } from "@/lib/guards";
 import { db } from "@/lib/db";
-import { attendances, buildings } from "@/lib/db/schema";
+import { attendances } from "@/lib/db/schema";
 import { getSystemSettings } from "@/lib/settings";
 import { computeTargetClockOut, toWibDateString } from "@/lib/time";
-import { findNearestBuilding } from "@/lib/geo";
-import { verifyBuildingQrToken } from "@/lib/totp";
 import { uploadPrivatePhoto } from "@/lib/r2";
 import { clockInSchema } from "@/lib/validators/attendance";
 
@@ -42,7 +40,7 @@ export async function POST(request) {
       return NextResponse.json({ error: "Ukuran foto maksimal 2 MB." }, { status: 400 });
     }
 
-    const { lat, lng, device, idempotency_key: idempotencyKey, qr_token: qrToken } = parsed.data;
+    const { lat, lng, device, idempotency_key: idempotencyKey } = parsed.data;
 
     // 1. Idempotency check
     const [existingIdempotent] = await db
@@ -92,49 +90,7 @@ export async function POST(request) {
       );
     }
 
-    // 3. Validate GPS radius & QR if enabled
-    const allBuildings = await db.select().from(buildings);
-    const { building: nearestBuilding, distanceMeters, withinRadius } = findNearestBuilding(
-      lat,
-      lng,
-      allBuildings
-    );
-
-    if (!settings.allowClockInOutsideRadius && allBuildings.length > 0 && !withinRadius) {
-      return NextResponse.json(
-        {
-          error: `Lokasi Anda berada di luar radius gedung (${distanceMeters}m dari ${nearestBuilding?.name}).`,
-        },
-        { status: 403 }
-      );
-    }
-
-    let userBuilding = allBuildings.find((b) => b.id === user.buildingId) || nearestBuilding;
-    let clockInMethod = "selfie_gps";
-
-    const qrRequired =
-      settings.globalQrMode === "required" && Boolean(userBuilding?.qrEnabled);
-    const qrOptional =
-      settings.globalQrMode === "optional" && Boolean(userBuilding?.qrEnabled);
-
-    if (qrRequired || (qrOptional && qrToken)) {
-      if (!qrToken) {
-        return NextResponse.json({ error: "Scan QR gedung wajib dilakukan." }, { status: 400 });
-      }
-      // Match against any QR-enabled building
-      const matchedBuilding = allBuildings.find(
-        (b) =>
-          b.qrEnabled &&
-          verifyBuildingQrToken(qrToken, b.id, b.qrSecretKey, b.qrRefreshSeconds, serverNow.getTime())
-      );
-      if (!matchedBuilding) {
-        return NextResponse.json({ error: "QR Code tidak valid atau sudah kedaluwarsa." }, { status: 400 });
-      }
-      userBuilding = matchedBuilding;
-      clockInMethod = "selfie_qr";
-    }
-
-    // 4. Upload photo to private R2
+    // 3. Upload photo to private storage (R2 or local dev fallback)
     const photoBuffer = Buffer.from(await photo.arrayBuffer());
     const photoKey = `attendances/${attendanceDate}/${user.id}-${Date.now()}.jpg`;
     await uploadPrivatePhoto(photoKey, photoBuffer, photo.type || "image/jpeg");
@@ -142,7 +98,7 @@ export async function POST(request) {
     const workMinutes = user.workDurationMinutes || settings.defaultWorkMinutes || 540;
     const targetClockOutAt = computeTargetClockOut(serverNow, workMinutes);
 
-    // 5. Transactional insert
+    // 4. Transactional insert
     const created = await db.transaction(async (tx) => {
       const [again] = await tx
         .select()
@@ -163,8 +119,7 @@ export async function POST(request) {
           clockInLat: lat,
           clockInLng: lng,
           clockInDevice: device,
-          clockInMethod,
-          clockInBuildingId: userBuilding?.id || null,
+          clockInMethod: "selfie_gps",
           inputSource: "self",
           idempotencyKey,
         })
@@ -177,7 +132,6 @@ export async function POST(request) {
       {
         session: created,
         server_now: serverNow.toISOString(),
-        distance_meters: distanceMeters,
       },
       { status: 201 }
     );

@@ -8,25 +8,21 @@ export default function AdminReportsPage() {
   const defaultRange = getMonthRange(toWibDateString(new Date()).slice(0, 7));
   const [from, setFrom] = useState(defaultRange.from);
   const [to, setTo] = useState(defaultRange.to);
-  const [buildingId, setBuildingId] = useState("");
-  const [divisionId, setDivisionId] = useState("");
-  const [groupId, setGroupId] = useState("");
-  const [org, setOrg] = useState({ buildings: [], divisions: [], groups: [] });
+  const [jobRoleId, setJobRoleId] = useState("");
+  const [roles, setRoles] = useState([]);
 
   useEffect(() => {
     fetch("/api/organization")
       .then((r) => (r.ok ? r.json() : null))
       .then((d) => {
-        if (d) setOrg(d);
+        if (d?.roles) setRoles(d.roles);
       })
       .catch(() => {});
   }, []);
 
   function buildExportUrl() {
     const params = new URLSearchParams({ from, to });
-    if (buildingId) params.set("building_id", buildingId);
-    if (divisionId) params.set("division_id", divisionId);
-    if (groupId) params.set("group_id", groupId);
+    if (jobRoleId) params.set("job_role_id", jobRoleId);
     return `/api/admin/reports/export?${params.toString()}`;
   }
 
@@ -61,46 +57,18 @@ export default function AdminReportsPage() {
           </div>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-          <div>
-            <label className="block text-xs font-medium text-slate-700 mb-1">Gedung</label>
-            <select
-              value={buildingId}
-              onChange={(e) => setBuildingId(e.target.value)}
-              className="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm"
-            >
-              <option value="">Semua Gedung</option>
-              {org.buildings.map((b) => (
-                <option key={b.id} value={b.id}>{b.name}</option>
-              ))}
-            </select>
-          </div>
-          <div>
-            <label className="block text-xs font-medium text-slate-700 mb-1">Divisi</label>
-            <select
-              value={divisionId}
-              onChange={(e) => setDivisionId(e.target.value)}
-              className="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm"
-            >
-              <option value="">Semua Divisi</option>
-              {org.divisions.map((d) => (
-                <option key={d.id} value={d.id}>{d.name}</option>
-              ))}
-            </select>
-          </div>
-          <div>
-            <label className="block text-xs font-medium text-slate-700 mb-1">Group</label>
-            <select
-              value={groupId}
-              onChange={(e) => setGroupId(e.target.value)}
-              className="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm"
-            >
-              <option value="">Semua Group</option>
-              {org.groups.map((g) => (
-                <option key={g.id} value={g.id}>{g.name}</option>
-              ))}
-            </select>
-          </div>
+        <div>
+          <label className="block text-xs font-medium text-slate-700 mb-1">Filter Role</label>
+          <select
+            value={jobRoleId}
+            onChange={(e) => setJobRoleId(e.target.value)}
+            className="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm"
+          >
+            <option value="">Semua Role</option>
+            {roles.map((r) => (
+              <option key={r.id} value={r.id}>{r.name}</option>
+            ))}
+          </select>
         </div>
 
         <div className="pt-2">

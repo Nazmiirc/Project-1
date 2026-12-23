@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { and, desc, eq, gte, ilike, lte, or, sql } from "drizzle-orm";
 import { requireRole } from "@/lib/guards";
 import { db } from "@/lib/db";
-import { attendances, buildings, divisions, groups, users } from "@/lib/db/schema";
+import { attendances, jobRoles, users } from "@/lib/db/schema";
 import { getSystemSettings } from "@/lib/settings";
 import { toWibDateString } from "@/lib/time";
 
@@ -14,9 +14,7 @@ export async function GET(request) {
   const today = toWibDateString(new Date());
   const from = searchParams.get("from") || today;
   const to = searchParams.get("to") || from;
-  const buildingId = searchParams.get("building_id");
-  const divisionId = searchParams.get("division_id");
-  const groupId = searchParams.get("group_id");
+  const jobRoleId = searchParams.get("job_role_id");
   const status = searchParams.get("status");
   const q = searchParams.get("q")?.trim();
   const page = Math.max(1, Number(searchParams.get("page") || 1));
@@ -31,9 +29,7 @@ export async function GET(request) {
     lte(attendances.attendanceDate, to),
   ];
 
-  if (buildingId) conditions.push(eq(users.buildingId, Number(buildingId)));
-  if (divisionId) conditions.push(eq(users.divisionId, Number(divisionId)));
-  if (groupId) conditions.push(eq(users.groupId, Number(groupId)));
+  if (jobRoleId) conditions.push(eq(users.jobRoleId, Number(jobRoleId)));
   if (status && status !== "ALL") {
     if (status === "INCOMPLETE") {
       conditions.push(
@@ -81,16 +77,12 @@ export async function GET(request) {
       adminNote: attendances.adminNote,
       nip: users.nip,
       name: users.name,
-      buildingId: users.buildingId,
-      buildingName: buildings.name,
-      divisionName: divisions.name,
-      groupName: groups.name,
+      jobRoleId: users.jobRoleId,
+      jobRoleName: jobRoles.name,
     })
     .from(attendances)
     .innerJoin(users, eq(attendances.userId, users.id))
-    .leftJoin(buildings, eq(users.buildingId, buildings.id))
-    .leftJoin(divisions, eq(users.divisionId, divisions.id))
-    .leftJoin(groups, eq(users.groupId, groups.id))
+    .leftJoin(jobRoles, eq(users.jobRoleId, jobRoles.id))
     .where(whereClause)
     .orderBy(desc(attendances.attendanceDate), desc(attendances.clockInAt))
     .limit(limit)

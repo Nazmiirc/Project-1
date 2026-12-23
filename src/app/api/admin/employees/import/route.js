@@ -4,7 +4,7 @@ import { eq, or } from "drizzle-orm";
 import { requireRole } from "@/lib/guards";
 import { getAuth } from "@/lib/auth";
 import { db } from "@/lib/db";
-import { buildings, divisions, groups, users } from "@/lib/db/schema";
+import { jobRoles, users } from "@/lib/db/schema";
 
 function parseCsvRows(text) {
   return text
@@ -48,9 +48,7 @@ export async function POST(request) {
       name: headers.indexOf("name"),
       email: headers.indexOf("email"),
       password: headers.indexOf("password"),
-      building: headers.indexOf("building"),
-      division: headers.indexOf("division"),
-      group: headers.indexOf("group"),
+      role: headers.indexOf("role"),
       workDuration: headers.indexOf("work_duration_minutes"),
     };
 
@@ -61,13 +59,8 @@ export async function POST(request) {
       );
     }
 
-    const allBuildings = await db.select().from(buildings);
-    const allDivisions = await db.select().from(divisions);
-    const allGroups = await db.select().from(groups);
-
-    const bMap = new Map(allBuildings.map((b) => [b.name.toLowerCase(), b.id]));
-    const dMap = new Map(allDivisions.map((d) => [d.name.toLowerCase(), d.id]));
-    const gMap = new Map(allGroups.map((g) => [g.name.toLowerCase(), g.id]));
+    const allRoles = await db.select().from(jobRoles);
+    const roleMap = new Map(allRoles.map((r) => [r.name.toLowerCase(), r.id]));
 
     let successCount = 0;
     const errors = [];
@@ -82,9 +75,7 @@ export async function POST(request) {
         idx.password !== -1 && row[idx.password]
           ? String(row[idx.password]).trim()
           : "Absensi123!";
-      const buildingName = idx.building !== -1 ? String(row[idx.building] || "").trim().toLowerCase() : "";
-      const divisionName = idx.division !== -1 ? String(row[idx.division] || "").trim().toLowerCase() : "";
-      const groupName = idx.group !== -1 ? String(row[idx.group] || "").trim().toLowerCase() : "";
+      const roleName = idx.role !== -1 ? String(row[idx.role] || "").trim().toLowerCase() : "";
       const workDurationMinutes =
         idx.workDuration !== -1 && Number(row[idx.workDuration]) >= 60
           ? Number(row[idx.workDuration])
@@ -115,9 +106,7 @@ export async function POST(request) {
             username: nip,
             nip,
             role: "employee",
-            buildingId: bMap.get(buildingName) ?? undefined,
-            divisionId: dMap.get(divisionName) ?? undefined,
-            groupId: gMap.get(groupName) ?? undefined,
+            jobRoleId: roleMap.get(roleName) ?? undefined,
             workDurationMinutes,
             isActive: true,
           },

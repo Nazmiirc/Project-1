@@ -7,8 +7,8 @@ import { formatWibDateTime, toWibDateString } from "@/lib/time";
 
 export default function AdminDashboardPage() {
   const [date, setDate] = useState(() => toWibDateString(new Date()));
-  const [buildingId, setBuildingId] = useState("");
-  const [buildings, setBuildings] = useState([]);
+  const [jobRoleId, setJobRoleId] = useState("");
+  const [roles, setRoles] = useState([]);
   const [dashboard, setDashboard] = useState(null);
   const [loading, setLoading] = useState(true);
 
@@ -16,7 +16,7 @@ export default function AdminDashboardPage() {
     fetch("/api/organization")
       .then((r) => (r.ok ? r.json() : null))
       .then((d) => {
-        if (d?.buildings) setBuildings(d.buildings);
+        if (d?.roles) setRoles(d.roles);
       })
       .catch(() => {});
   }, []);
@@ -24,13 +24,13 @@ export default function AdminDashboardPage() {
   useEffect(() => {
     setLoading(true);
     const params = new URLSearchParams({ date });
-    if (buildingId) params.set("building_id", buildingId);
+    if (jobRoleId) params.set("job_role_id", jobRoleId);
 
     fetch(`/api/admin/dashboard?${params.toString()}`)
       .then((r) => r.json())
       .then((d) => setDashboard(d))
       .finally(() => setLoading(false));
-  }, [date, buildingId]);
+  }, [date, jobRoleId]);
 
   const s = dashboard?.summary || {};
   const staleAlerts = dashboard?.stale_alerts || [];
@@ -40,7 +40,7 @@ export default function AdminDashboardPage() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-xl font-bold text-slate-900">Dashboard Harian</h1>
-          <p className="text-sm text-slate-500">Ringkasan kehadiran WFO seluruh unit organisasi</p>
+          <p className="text-sm text-slate-500">Ringkasan kehadiran WFO seluruh role karyawan</p>
         </div>
         <div className="flex flex-wrap gap-2">
           <input
@@ -50,14 +50,14 @@ export default function AdminDashboardPage() {
             className="px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-sm"
           />
           <select
-            value={buildingId}
-            onChange={(e) => setBuildingId(e.target.value)}
+            value={jobRoleId}
+            onChange={(e) => setJobRoleId(e.target.value)}
             className="px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-sm"
           >
-            <option value="">Semua Gedung</option>
-            {buildings.map((b) => (
-              <option key={b.id} value={b.id}>
-                {b.name}
+            <option value="">Semua Role</option>
+            {roles.map((r) => (
+              <option key={r.id} value={r.id}>
+                {r.name}
               </option>
             ))}
           </select>
@@ -120,7 +120,6 @@ export default function AdminDashboardPage() {
             </div>
           </div>
 
-          {/* Stale OPEN alerts table */}
           <div className="bg-white rounded-xl border border-slate-200 overflow-hidden">
             <div className="px-4 py-3 border-b border-slate-200 flex items-center justify-between">
               <h2 className="font-semibold text-sm text-slate-900 flex items-center gap-2">
@@ -144,7 +143,7 @@ export default function AdminDashboardPage() {
                   <thead className="bg-slate-50 text-xs text-slate-500 uppercase">
                     <tr>
                       <th className="px-4 py-2.5">NIP / Nama</th>
-                      <th className="px-4 py-2.5">Unit</th>
+                      <th className="px-4 py-2.5">Role</th>
                       <th className="px-4 py-2.5">Tanggal Absen</th>
                       <th className="px-4 py-2.5">Clock-In</th>
                       <th className="px-4 py-2.5 text-right">Aksi</th>
@@ -158,7 +157,7 @@ export default function AdminDashboardPage() {
                           <div className="text-xs text-slate-500">{item.userNip}</div>
                         </td>
                         <td className="px-4 py-2.5 text-xs text-slate-600">
-                          {item.buildingName || "-"} / {item.divisionName || "-"}
+                          {item.jobRoleName || "-"}
                         </td>
                         <td className="px-4 py-2.5">{item.attendanceDate}</td>
                         <td className="px-4 py-2.5 text-xs">{formatWibDateTime(item.clockInAt)}</td>
