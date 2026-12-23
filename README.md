@@ -6,7 +6,7 @@ Aplikasi absensi karyawan berbasis web (Mobile-First PWA + Desktop Admin) sesuai
 
 - **Absensi karyawan:** clock-in/clock-out dengan selfie, GPS, QR gedung, dan riwayat.
 - **Panel admin:** monitoring absensi, koreksi/manual entry, laporan Excel, dan kelola data karyawan.
-- **Manajemen role (super admin):** hanya super admin yang boleh mengubah role akun karyawan (`employee`, `admin`, `super_admin`) dari halaman Data Karyawan. Admin tidak dapat mengubah role, dan akun tidak boleh mengubah role dirinya sendiri. Super admin terakhir tidak bisa diubah.
+- **Manajemen role & jabatan (super admin):** hanya super admin yang boleh mengubah role akun karyawan (`employee`, `admin`, `super_admin`) dan jabatan (job role) dari halaman Data Karyawan. Admin tidak dapat mengubah role/jabatan, dan akun tidak boleh mengubah role dirinya sendiri. Super admin terakhir tidak bisa diubah.
 - **Pendaftaran akun:** halaman `/register` untuk karyawan yang sudah punya NIP. Role selalu `employee`; super admin tidak bisa dibuat lewat pendaftaran.
 - **Profil user:** foto profil (di-upload dan dikompres, disimpan privat) dan bio maksimal 200 karakter. Foto dapat diubah kapan saja di halaman Profil.
 - **UI:** glassmorphism dengan latar gradient, hover/focus states, dan responsive mobile-first.

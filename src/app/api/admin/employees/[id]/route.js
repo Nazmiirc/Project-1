@@ -78,6 +78,13 @@ export async function PATCH(request, { params }) {
       updateValues.role = d.role;
     }
 
+    if (d.job_role_id !== undefined && actor.role !== "super_admin") {
+      return NextResponse.json(
+        { error: "Hanya super admin yang boleh mengubah jabatan." },
+        { status: 403 }
+      );
+    }
+
     if (d.name !== undefined) updateValues.name = d.name;
     if (d.email !== undefined) updateValues.email = d.email;
     if (d.nip !== undefined) {

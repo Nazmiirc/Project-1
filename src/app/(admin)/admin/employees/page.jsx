@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { Download, KeyRound, Plus, ShieldCheck, Upload, X } from "lucide-react";
+import { Download, KeyRound, Plus, Briefcase, ShieldCheck, Upload, X } from "lucide-react";
 
 export default function AdminEmployeesPage() {
   const [employees, setEmployees] = useState([]);
@@ -21,6 +21,10 @@ export default function AdminEmployeesPage() {
   const [roleForm, setRoleForm] = useState("employee");
   const [roleError, setRoleError] = useState("");
   const [roleLoading, setRoleLoading] = useState(false);
+  const [jobTarget, setJobTarget] = useState(null);
+  const [jobForm, setJobForm] = useState("");
+  const [jobError, setJobError] = useState("");
+  const [jobLoading, setJobLoading] = useState(false);
 
   const [form, setForm] = useState({
     nip: "",
@@ -83,6 +87,33 @@ export default function AdminEmployeesPage() {
     }
     setMsg(`Role ${roleTarget.name} diubah menjadi ${roleForm}.`);
     setRoleTarget(null);
+    await loadData();
+  }
+
+  function openJobEditor(emp) {
+    setJobTarget(emp);
+    setJobForm(emp.jobRoleId ? String(emp.jobRoleId) : "");
+    setJobError("");
+  }
+
+  async function handleJobSubmit(e) {
+    e.preventDefault();
+    if (!jobTarget) return;
+    setJobLoading(true);
+    setJobError("");
+    const res = await fetch(`/api/admin/employees/${jobTarget.id}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ job_role_id: jobForm ? Number(jobForm) : null }),
+    });
+    const json = await res.json();
+    setJobLoading(false);
+    if (!res.ok) {
+      setJobError(json.error || "Gagal mengubah jabatan.");
+      return;
+    }
+    setMsg(`Jabatan ${jobTarget.name} diubah.`);
+    setJobTarget(null);
     await loadData();
   }
 
@@ -233,7 +264,19 @@ export default function AdminEmployeesPage() {
                       <div className="text-xs text-slate-500">{emp.email}</div>
                     </td>
                     <td className="px-4 py-3 text-xs text-slate-700 font-medium">
-                      {emp.jobRoleName || "-"}
+                      <div className="flex items-center gap-1.5">
+                        <span>{emp.jobRoleName || "-"}</span>
+                        {me?.role === "super_admin" && (
+                          <button
+                            type="button"
+                            onClick={() => openJobEditor(emp)}
+                            title="Ubah jabatan"
+                            className="inline-flex items-center rounded-md p-0.5 text-slate-400 transition hover:bg-slate-100 hover:text-teal-700"
+                          >
+                            <Briefcase className="h-3.5 w-3.5" />
+                          </button>
+                        )}
+                      </div>
                     </td>
                     <td className="px-4 py-3">
                       <div className="flex flex-wrap items-center gap-1.5">
@@ -446,6 +489,62 @@ export default function AdminEmployeesPage() {
             Super admin hanya dapat diberikan oleh super admin. Perubahan berlaku langsung.
           </p>
         </form>
+        </div>
+      )}
+
+      {jobTarget && (
+        <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
+          <form onSubmit={handleJobSubmit} className="glass w-full max-w-sm space-y-4 p-5">
+            <div className="flex items-center justify-between">
+              <h3 className="font-semibold text-slate-900">Ubah Jabatan: {jobTarget.name}</h3>
+              <button type="button" onClick={() => setJobTarget(null)}>
+                <X className="h-5 w-5 text-slate-400" />
+              </button>
+            </div>
+
+            <p className="text-xs text-slate-600">
+              NIP {jobTarget.nip} · Jabatan sekarang: {jobTarget.jobRoleName || "belum ditentukan"}
+            </p>
+
+            <div>
+              <label className="mb-1 block text-sm font-medium text-slate-700">Jabatan</label>
+              <select
+                value={jobForm}
+                onChange={(e) => setJobForm(e.target.value)}
+                className="field"
+              >
+                <option value="">Belum ditentukan</option>
+                {roles.map((r) => (
+                  <option key={r.id} value={r.id}>
+                    {r.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            {jobError && (
+              <div className="rounded-lg bg-red-50 px-3 py-2 text-xs text-red-700">{jobError}</div>
+            )}
+
+            <div className="flex gap-2">
+              <button
+                type="button"
+                onClick={() => setJobTarget(null)}
+                className="flex-1 rounded-xl border border-slate-200 bg-white/70 px-3 py-2 text-sm font-semibold text-slate-700 transition hover:bg-white"
+              >
+                Batal
+              </button>
+              <button
+                type="submit"
+                disabled={jobLoading}
+                className="flex-1 rounded-xl bg-teal-700 px-3 py-2 text-sm font-semibold text-white transition hover:bg-teal-800 disabled:opacity-60"
+              >
+                {jobLoading ? "Menyimpan..." : "Simpan"}
+              </button>
+            </div>
+
+            <p className="text-xs text-slate-500">Hanya super admin yang boleh mengubah jabatan.</p>
+          </form>
         </div>
       )}
 
