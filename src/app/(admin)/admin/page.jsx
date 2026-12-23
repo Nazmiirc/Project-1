@@ -65,13 +65,13 @@ export default function AdminDashboardPage() {
       </div>
 
       {loading ? (
-        <div className="p-8 bg-white rounded-xl border border-slate-200 text-center text-sm text-slate-500">
+        <div className="p-8 glass-soft text-center text-sm text-slate-500">
           Memuat data dashboard...
         </div>
       ) : (
         <>
           <div className="grid grid-cols-2 lg:grid-cols-5 gap-4">
-            <div className="bg-white rounded-xl border border-slate-200 p-4">
+            <div className="glass-soft p-4">
               <div className="flex items-center justify-between text-xs text-slate-500">
                 <span>Total Karyawan</span>
                 <Users className="w-4 h-4 text-slate-400" />
@@ -79,7 +79,7 @@ export default function AdminDashboardPage() {
               <div className="text-2xl font-bold text-slate-900 mt-1">{s.total_employees ?? 0}</div>
             </div>
 
-            <div className="bg-white rounded-xl border border-slate-200 p-4">
+            <div className="glass-soft p-4">
               <div className="flex items-center justify-between text-xs text-emerald-600 font-medium">
                 <span>Hadir (&gt;= 9 Jam)</span>
                 <CheckCircle2 className="w-4 h-4" />
@@ -87,7 +87,7 @@ export default function AdminDashboardPage() {
               <div className="text-2xl font-bold text-emerald-700 mt-1">{s.present ?? 0}</div>
             </div>
 
-            <div className="bg-white rounded-xl border border-slate-200 p-4">
+            <div className="glass-soft p-4">
               <div className="flex items-center justify-between text-xs text-teal-600 font-medium">
                 <span>Sedang Bekerja (OPEN)</span>
                 <Clock className="w-4 h-4" />
@@ -95,7 +95,7 @@ export default function AdminDashboardPage() {
               <div className="text-2xl font-bold text-teal-700 mt-1">{s.open ?? 0}</div>
             </div>
 
-            <div className="bg-white rounded-xl border border-rose-200 p-4">
+            <div className="glass-soft border-rose-200 p-4">
               <div className="flex items-center justify-between text-xs text-rose-600 font-medium">
                 <span>Alert Lupa Clock-Out</span>
                 <AlertTriangle className="w-4 h-4" />
@@ -105,7 +105,7 @@ export default function AdminDashboardPage() {
               </div>
             </div>
 
-            <div className="bg-white rounded-xl border border-slate-200 p-4">
+            <div className="glass-soft p-4">
               <div className="flex items-center justify-between text-xs text-slate-500 font-medium">
                 <span>Sakit/Izin/Alpha/Belum</span>
                 <UserX className="w-4 h-4 text-slate-400" />
@@ -120,7 +120,7 @@ export default function AdminDashboardPage() {
             </div>
           </div>
 
-          <div className="bg-white rounded-xl border border-slate-200 overflow-hidden">
+          <div className="glass-soft overflow-hidden">
             <div className="px-4 py-3 border-b border-slate-200 flex items-center justify-between">
               <h2 className="font-semibold text-sm text-slate-900 flex items-center gap-2">
                 <AlertTriangle className="w-4 h-4 text-rose-500" />

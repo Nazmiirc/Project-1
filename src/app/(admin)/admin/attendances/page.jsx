@@ -194,7 +194,7 @@ export default function AdminAttendancesPage() {
         </button>
       </div>
 
-      <div className="bg-white rounded-xl border border-slate-200 p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+      <div className="glass-soft p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
         <input
           type="date"
           value={from}
@@ -245,7 +245,7 @@ export default function AdminAttendancesPage() {
         </div>
       </div>
 
-      <div className="bg-white rounded-xl border border-slate-200 overflow-hidden">
+      <div className="glass-soft overflow-hidden">
         {loading ? (
           <div className="p-8 text-center text-sm text-slate-500">Memuat data absensi...</div>
         ) : rows.length === 0 ? (
@@ -340,7 +340,7 @@ export default function AdminAttendancesPage() {
 
       {photoModal.open && (
         <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl max-w-md w-full p-4 space-y-3">
+          <div className="glass max-w-md w-full p-4 space-y-3">
             <div className="flex items-center justify-between">
               <h3 className="font-semibold text-sm text-slate-900">{photoModal.title}</h3>
               <button
@@ -365,7 +365,7 @@ export default function AdminAttendancesPage() {
         <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
           <form
             onSubmit={handleSubmitOverride}
-            className="bg-white rounded-2xl max-w-md w-full p-5 space-y-4"
+            className="glass max-w-md w-full p-5 space-y-4"
           >
             <div className="flex items-center justify-between">
               <h3 className="font-semibold text-slate-900">
@@ -460,7 +460,7 @@ export default function AdminAttendancesPage() {
         <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
           <form
             onSubmit={handleSubmitManual}
-            className="bg-white rounded-2xl max-w-md w-full p-5 space-y-4"
+            className="glass max-w-md w-full p-5 space-y-4"
           >
             <div className="flex items-center justify-between">
               <h3 className="font-semibold text-slate-900">Input Status Non-Hadir / Manual</h3>

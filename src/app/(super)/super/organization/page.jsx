@@ -55,7 +55,7 @@ export default function SuperOrganizationPage() {
         </div>
       )}
 
-      <div className="bg-white rounded-xl border border-slate-200 p-5 space-y-4">
+      <div className="glass-soft p-5 space-y-4">
         <h2 className="font-semibold text-slate-900 flex items-center gap-2">
           <Briefcase className="w-4 h-4 text-teal-600" />
           Daftar Role

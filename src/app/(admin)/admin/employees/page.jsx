@@ -164,7 +164,7 @@ export default function AdminEmployeesPage() {
         <div className="flex flex-wrap gap-2">
           <a
             href="/api/admin/employees/import/template"
-            className="px-3 py-2 rounded-lg border border-slate-300 bg-white text-sm font-medium flex items-center gap-1.5"
+            className="px-3 py-2 rounded-lg border border-slate-200/80 bg-white/70 backdrop-blur-md text-sm font-medium flex items-center gap-1.5"
           >
             <Download className="w-4 h-4" />
             Template Excel
@@ -175,7 +175,7 @@ export default function AdminEmployeesPage() {
               setImportResult(null);
               setImportOpen(true);
             }}
-            className="px-3 py-2 rounded-lg border border-slate-300 bg-white text-sm font-medium flex items-center gap-1.5"
+            className="px-3 py-2 rounded-lg border border-slate-200/80 bg-white/70 backdrop-blur-md text-sm font-medium flex items-center gap-1.5"
           >
             <Upload className="w-4 h-4" />
             Impor Massal
@@ -197,7 +197,7 @@ export default function AdminEmployeesPage() {
         </div>
       )}
 
-      <div className="bg-white rounded-xl border border-slate-200 p-3">
+      <div className="glass-soft p-3">
         <input
           type="text"
           value={q}

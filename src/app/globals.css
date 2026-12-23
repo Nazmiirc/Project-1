@@ -26,6 +26,9 @@ body {
 .glass-soft {
   @apply rounded-2xl border border-white/60 bg-white/60 shadow-lg shadow-slate-900/5 backdrop-blur-lg;
 }
+.glass-bar {
+  @apply border-white/40 bg-white/70 shadow-sm backdrop-blur-xl;
+}
 .field {
   @apply w-full rounded-xl border border-slate-200/80 bg-white/80 px-3 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 shadow-sm outline-none transition focus:border-teal-500 focus:ring-4 focus:ring-teal-500/15;
 }
@@ -62,6 +65,10 @@ body {
   .glass-soft {
     background-color: rgb(255 255 255 / 0.05);
     border-color: rgb(255 255 255 / 0.10);
+  }
+  .glass-bar {
+    background-color: rgb(255 255 255 / 0.07);
+    border-color: rgb(255 255 255 / 0.12);
   }
   .field {
     background-color: rgb(255 255 255 / 0.06);

@@ -67,7 +67,7 @@ export default function AdminLayout({ children }) {
   ];
 
   return (
-    <div className="min-h-screen flex flex-col md:flex-row bg-slate-50">
+    <div className="min-h-screen flex flex-col md:flex-row bg-transparent">
       <aside className="w-full md:w-64 bg-teal-950 text-slate-100 flex flex-col shrink-0">
         <div className="p-4 border-b border-slate-800 flex items-center justify-between">
           <div>

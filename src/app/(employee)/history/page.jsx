@@ -35,17 +35,17 @@ export default function EmployeeHistoryPage() {
 
       {summary && (
         <div className="grid grid-cols-3 gap-2">
-          <div className="bg-white rounded-xl border border-slate-200 p-3 text-center">
+          <div className="glass-soft p-3 text-center">
             <div className="text-xs text-slate-500">Hadir</div>
             <div className="text-lg font-bold text-emerald-600">{summary.present_count}</div>
           </div>
-          <div className="bg-white rounded-xl border border-slate-200 p-3 text-center">
+          <div className="glass-soft p-3 text-center">
             <div className="text-xs text-slate-500">Total Jam</div>
             <div className="text-lg font-bold text-slate-900">
               {formatMinutesToHHMM(summary.total_work_minutes)}
             </div>
           </div>
-          <div className="bg-white rounded-xl border border-slate-200 p-3 text-center">
+          <div className="glass-soft p-3 text-center">
             <div className="text-xs text-slate-500">Sakit/Izin</div>
             <div className="text-lg font-bold text-purple-600">
               {summary.sick_count + summary.permit_count}
@@ -55,11 +55,11 @@ export default function EmployeeHistoryPage() {
       )}
 
       {loading ? (
-        <div className="bg-white rounded-xl border border-slate-200 p-6 text-center text-sm text-slate-500">
+        <div className="glass-soft p-6 text-center text-sm text-slate-500">
           Memuat riwayat...
         </div>
       ) : records.length === 0 ? (
-        <div className="bg-white rounded-xl border border-slate-200 p-6 text-center text-sm text-slate-500">
+        <div className="glass-soft p-6 text-center text-sm text-slate-500">
           Belum ada catatan absensi pada bulan ini.
         </div>
       ) : (
@@ -67,7 +67,7 @@ export default function EmployeeHistoryPage() {
           {records.map((r) => (
             <div
               key={r.id}
-              className="bg-white rounded-xl border border-slate-200 p-3.5 flex items-center justify-between"
+              className="glass-soft p-3.5 flex items-center justify-between"
             >
               <div>
                 <div className="font-semibold text-sm text-slate-900">{r.attendanceDate}</div>

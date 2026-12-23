@@ -66,7 +66,7 @@ export default function SuperAdminsPage() {
 
       <form
         onSubmit={handleCreate}
-        className="bg-white rounded-xl border border-slate-200 p-4 grid grid-cols-1 sm:grid-cols-6 gap-2"
+        className="glass-soft p-4 grid grid-cols-1 sm:grid-cols-6 gap-2"
       >
         <input
           required
@@ -112,7 +112,7 @@ export default function SuperAdminsPage() {
         </button>
       </form>
 
-      <div className="bg-white rounded-xl border border-slate-200 overflow-hidden">
+      <div className="glass-soft overflow-hidden">
         <table className="w-full text-sm text-left">
           <thead className="bg-slate-50 text-xs text-slate-500 uppercase border-b border-slate-200">
             <tr>

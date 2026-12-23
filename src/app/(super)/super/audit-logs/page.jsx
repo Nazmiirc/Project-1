@@ -41,7 +41,7 @@ export default function SuperAuditLogsPage() {
         </select>
       </div>
 
-      <div className="bg-white rounded-xl border border-slate-200 overflow-hidden">
+      <div className="glass-soft overflow-hidden">
         {loading ? (
           <div className="p-8 text-center text-sm text-slate-500">Memuat audit log...</div>
         ) : logs.length === 0 ? (

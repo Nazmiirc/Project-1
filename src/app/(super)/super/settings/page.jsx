@@ -58,7 +58,7 @@ export default function SuperSettingsPage() {
         </div>
       )}
 
-      <form onSubmit={handleSave} className="bg-white rounded-3xl border border-slate-200 p-6 space-y-4">
+      <form onSubmit={handleSave} className="glass p-6 space-y-4">
         <div>
           <label className="block text-xs font-medium text-slate-700 mb-1">
             Durasi Kerja Wajib Default (Menit)

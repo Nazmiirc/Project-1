@@ -38,8 +38,8 @@ export default function EmployeeLayout({ children }) {
   ];
 
   return (
-    <div className="min-h-screen bg-slate-50 pb-20 sm:pb-6">
-      <header className="bg-white border-b border-slate-200 px-4 py-3 sticky top-0 z-30">
+    <div className="min-h-screen bg-transparent pb-20 sm:pb-6">
+      <header className="glass-bar border-b border-slate-200 px-4 py-3 sticky top-0 z-30">
         <div className="max-w-lg mx-auto flex items-center justify-between">
           <div>
             <div className="font-bold text-sm tracking-tight">Absensi Perusahaan</div>
@@ -70,7 +70,7 @@ export default function EmployeeLayout({ children }) {
 
       <main className="max-w-lg mx-auto px-4 py-5">{children}</main>
 
-      <nav className="fixed bottom-0 inset-x-0 bg-white border-t border-slate-200 z-30 sm:static sm:max-w-lg sm:mx-auto sm:rounded-xl sm:border sm:mt-4">
+      <nav className="fixed bottom-0 inset-x-0 glass-bar border-t border-slate-200 z-30 sm:static sm:max-w-lg sm:mx-auto sm:rounded-xl sm:border sm:mt-4">
         <div className="grid grid-cols-4">
           {navItems.map((item) => {
             const Icon = item.icon;

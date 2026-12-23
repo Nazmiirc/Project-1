@@ -48,7 +48,7 @@ export default function EmployeePasswordPage() {
   }
 
   return (
-    <div className="bg-white rounded-3xl border border-slate-200 p-5 space-y-4">
+    <div className="glass p-5 space-y-4">
       <h1 className="text-lg font-bold text-slate-900">Ganti Password</h1>
 
       {error && (
