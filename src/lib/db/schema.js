@@ -33,6 +33,7 @@ export const users = pgTable("users", {
   jobRoleId: integer("job_role_id").references(() => jobRoles.id, { onDelete: "set null" }),
   workDurationMinutes: integer("work_duration_minutes").notNull().default(540),
   isActive: boolean("is_active").notNull().default(true),
+  bio: text("bio"),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 });

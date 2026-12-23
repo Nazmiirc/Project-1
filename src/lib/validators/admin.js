@@ -39,6 +39,18 @@ export const updateEmployeeSchema = z.object({
   job_role_id: z.coerce.number().int().positive().nullable().optional(),
   work_duration_minutes: z.coerce.number().int().min(60).max(1440).optional(),
   is_active: z.boolean().optional(),
+  role: z.enum(["employee", "admin", "super_admin"]).optional(),
+});
+
+export const profileUpdateSchema = z.object({
+  bio: z.string().trim().max(200, "Bio maksimal 200 karakter").optional().nullable(),
+});
+
+export const registerSchema = z.object({
+  nip: z.string().trim().min(2, "NIP wajib diisi").max(30, "NIP maksimal 30 karakter"),
+  name: z.string().trim().min(2, "Nama minimal 2 karakter").max(100),
+  email: z.string().email("Email tidak valid"),
+  password: z.string().min(8, "Password minimal 8 karakter").max(128),
 });
 
 export const resetPasswordSchema = z.object({

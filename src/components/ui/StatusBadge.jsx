@@ -1,13 +1,13 @@
 "use client";
 
 const BADGE_MAP = {
-  OPEN: { label: "Sedang Bekerja", cls: "bg-sky-100 text-sky-800 border-sky-200" },
+  OPEN: { label: "Sedang Bekerja", cls: "bg-teal-100 text-teal-800 border-teal-200" },
   PRESENT: { label: "Hadir", cls: "bg-emerald-100 text-emerald-800 border-emerald-200" },
-  INCOMPLETE: { label: "Belum Clock-Out", cls: "bg-rose-100 text-rose-800 border-rose-200" },
+  INCOMPLETE: { label: "Belum Absen Pulang", cls: "bg-rose-100 text-rose-800 border-rose-200" },
   UNDER_HOURS: { label: "Kurang Jam", cls: "bg-amber-100 text-amber-800 border-amber-200" },
   SICK: { label: "Sakit", cls: "bg-purple-100 text-purple-800 border-purple-200" },
   PERMIT: { label: "Izin", cls: "bg-indigo-100 text-indigo-800 border-indigo-200" },
-  ALPHA: { label: "Alpha", cls: "bg-slate-200 text-slate-800 border-slate-300" },
+  ALPHA: { label: "Tanpa Keterangan", cls: "bg-slate-200 text-slate-800 border-slate-300" },
 };
 
 export default function StatusBadge({ status }) {

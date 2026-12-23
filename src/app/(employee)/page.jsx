@@ -144,7 +144,7 @@ export default function EmployeeHomePage() {
 
   if (loading) {
     return (
-      <div className="bg-white rounded-2xl border border-slate-200 p-6 text-center text-sm text-slate-500">
+      <div className="card p-6 text-center text-sm text-slate-500">
         Memuat status absensi...
       </div>
     );
@@ -154,26 +154,25 @@ export default function EmployeeHomePage() {
   const activeSession = data?.active_session;
   const todayRecord = data?.today_record;
   const qrMode = data?.qr_mode || "off";
+  const workHours = Math.round((user?.work_duration_minutes || 540) / 60);
+  const today = new Date().toLocaleDateString("id-ID", {
+    weekday: "long", day: "numeric", month: "long", timeZone: "Asia/Jakarta",
+  });
+  const needQr = qrMode === "required" && !qrToken;
+  const steps = [
+    ...(qrMode !== "off" ? [`Scan QR gedung${qrMode === "required" ? "" : " (opsional)"}`] : []),
+    "Tekan Absen Masuk, lalu ambil selfie",
+    "Izinkan akses lokasi (GPS)",
+  ];
 
   return (
     <div className="space-y-4">
-      {/* User & Placement Card */}
-      <div className="bg-white rounded-2xl border border-slate-200 p-4">
-        <div className="flex items-start justify-between">
-          <div>
-            <p className="text-xs text-slate-500">NIP: {user?.nip}</p>
-            <h1 className="text-lg font-bold text-slate-900">{user?.name}</h1>
-          </div>
-          <span className="text-xs font-medium px-2.5 py-1 rounded-full bg-slate-100 text-slate-700">
-            Wajib {Math.round((user?.work_duration_minutes || 540) / 60)} Jam
-          </span>
-        </div>
-        <div className="mt-3 pt-3 border-t border-slate-100 flex flex-wrap gap-3 text-xs text-slate-600">
-          <span className="flex items-center gap-1">
-            <Building2 className="w-3.5 h-3.5 text-slate-400" />
-            Role: {user?.job_role?.name || "Belum ditentukan"}
-          </span>
-        </div>
+      <div className="px-1">
+        <p className="text-sm text-slate-500">{today}</p>
+        <h1 className="text-2xl font-bold">Halo, {user?.name}</h1>
+        <p className="text-sm text-slate-500 mt-1">
+          {user?.job_role?.name || "Jabatan belum ditentukan"}, NIP {user?.nip}. Wajib kerja {workHours} jam.
+        </p>
       </div>
 
       {error && (
@@ -192,7 +191,7 @@ export default function EmployeeHomePage() {
 
       {/* Active Session (OPEN) */}
       {activeSession ? (
-        <div className="bg-white rounded-2xl border border-slate-200 p-5 space-y-5 text-center">
+        <div className="card p-5 space-y-5 text-center">
           <div className="flex items-center justify-between">
             <span className="text-xs font-medium text-slate-500">
               Tanggal Absen: {activeSession.attendanceDate}
@@ -208,8 +207,8 @@ export default function EmployeeHomePage() {
           )}
 
           <div className="py-2">
-            <p className="text-xs uppercase tracking-wider text-slate-400 mb-1">
-              Sisa Waktu Wajib Kerja
+            <p className="text-sm text-slate-500 mb-1">
+              Sisa waktu kerja
             </p>
             <CountdownTimer
               serverNowIso={data.server_now}
@@ -234,9 +233,9 @@ export default function EmployeeHomePage() {
             type="button"
             disabled={!canClockOutNow || submitting}
             onClick={handleClockOut}
-            className={`w-full py-3.5 rounded-xl font-semibold text-sm flex items-center justify-center gap-2 transition ${
+            className={`btn ${
               canClockOutNow
-                ? "bg-emerald-600 hover:bg-emerald-700 text-white"
+                ? "bg-teal-700 hover:bg-teal-800 text-white"
                 : "bg-slate-200 text-slate-500 cursor-not-allowed"
             }`}
           >
@@ -244,8 +243,8 @@ export default function EmployeeHomePage() {
             {submitting
               ? "Memproses..."
               : canClockOutNow
-                ? "Clock-Out Sekarang"
-                : "Clock-Out Terkunci (< 9 Jam)"}
+                ? "Absen Pulang"
+                : `Absen Pulang aktif setelah ${workHours} jam`}
           </button>
 
           {!canClockOutNow && (
@@ -256,7 +255,7 @@ export default function EmployeeHomePage() {
         </div>
       ) : todayRecord ? (
         /* Completed / Non-hadir today */
-        <div className="bg-white rounded-2xl border border-slate-200 p-5 space-y-4">
+        <div className="card p-5 space-y-4">
           <div className="flex items-center justify-between">
             <h2 className="font-semibold text-slate-900">Status Hari Ini ({todayRecord.attendanceDate})</h2>
             <StatusBadge status={todayRecord.status} />
@@ -292,44 +291,36 @@ export default function EmployeeHomePage() {
         />
       ) : (
         /* Ready to Clock-In */
-        <div className="bg-white rounded-2xl border border-slate-200 p-5 space-y-4 text-center">
-          <div className="w-12 h-12 rounded-full bg-sky-50 text-sky-600 flex items-center justify-center mx-auto">
-            <Clock className="w-6 h-6" />
-          </div>
-          <div>
-            <h2 className="font-bold text-slate-900">Siap Memulai Kerja?</h2>
-            <p className="text-xs text-slate-500 mt-1">
-              Pastikan Anda berada di area kantor dan mengizinkan akses kamera & GPS.
-            </p>
-          </div>
+        <div className="card p-5 space-y-4">
+          <h2 className="text-lg font-bold">Kamu belum absen hari ini</h2>
+          <ol className="space-y-3">
+            {steps.map((text, i) => (
+              <li key={text} className="flex items-center gap-3 text-sm text-slate-700">
+                <span className="w-7 h-7 shrink-0 rounded-full bg-teal-50 text-teal-800 font-bold flex items-center justify-center">
+                  {i + 1}
+                </span>
+                {text}
+              </li>
+            ))}
+          </ol>
 
           {qrMode !== "off" && (
-            <div className="pt-1">
-              <button
-                type="button"
-                onClick={() => setQrModalOpen(true)}
-                className="w-full py-2.5 rounded-xl border border-sky-300 bg-sky-50 text-sky-800 text-xs font-medium flex items-center justify-center gap-2"
-              >
-                <QrCode className="w-4 h-4" />
-                {qrToken ? `QR Tersimpan: ${qrToken}` : "Scan / Input QR Gedung"}
-              </button>
-            </div>
+            <button type="button" onClick={() => setQrModalOpen(true)} className="btn border-2 border-teal-700 text-teal-800">
+              <QrCode className="w-5 h-5" />
+              {qrToken ? "QR tersimpan, scan ulang" : "Scan QR gedung"}
+            </button>
           )}
 
           <button
             type="button"
-            disabled={submitting || (qrMode === "required" && !qrToken)}
+            disabled={submitting || needQr}
             onClick={() => setShowCamera(true)}
-            className="w-full py-3.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-semibold text-sm flex items-center justify-center gap-2 disabled:opacity-50"
+            className="btn bg-teal-700 hover:bg-teal-800 text-white disabled:bg-slate-200 disabled:text-slate-500"
           >
-            <LogIn className="w-4 h-4" />
-            {submitting ? "Mengirim Clock-In..." : "Clock-In Sekarang"}
+            <LogIn className="w-5 h-5" />
+            {submitting ? "Mengirim absen..." : "Absen Masuk"}
           </button>
-
-          <div className="flex items-center justify-center gap-1.5 text-[11px] text-slate-400">
-            <MapPin className="w-3.5 h-3.5" />
-            <span>Menggunakan waktu server WIB & GPS perangkat</span>
-          </div>
+          {needQr && <p className="text-sm text-center text-amber-700">Scan QR gedung dulu untuk bisa absen.</p>}
         </div>
       )}
 

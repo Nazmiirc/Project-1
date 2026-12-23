@@ -48,7 +48,7 @@ export default function EmployeePasswordPage() {
   }
 
   return (
-    <div className="bg-white rounded-2xl border border-slate-200 p-5 space-y-4">
+    <div className="bg-white rounded-3xl border border-slate-200 p-5 space-y-4">
       <h1 className="text-lg font-bold text-slate-900">Ganti Password</h1>
 
       {error && (
@@ -103,7 +103,7 @@ export default function EmployeePasswordPage() {
         <button
           type="submit"
           disabled={loading}
-          className="w-full py-2.5 rounded-xl bg-slate-900 text-white text-sm font-medium disabled:opacity-50"
+          className="w-full py-2.5 rounded-xl bg-teal-700 text-white text-sm font-medium disabled:opacity-50"
         >
           {loading ? "Menyimpan..." : "Simpan Password Baru"}
         </button>

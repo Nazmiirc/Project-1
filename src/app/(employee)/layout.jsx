@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { Clock, History, KeyRound, LogOut, Shield } from "lucide-react";
+import { Clock, History, KeyRound, LogOut, Shield, User } from "lucide-react";
 import { useEffect, useState } from "react";
 import { authClient } from "@/lib/auth-client";
 
@@ -33,22 +33,23 @@ export default function EmployeeLayout({ children }) {
   const navItems = [
     { href: "/", label: "Absensi", icon: Clock },
     { href: "/history", label: "Riwayat", icon: History },
-    { href: "/password", label: "Password", icon: KeyRound },
+    { href: "/profile", label: "Profil", icon: User },
+    { href: "/password", label: "Kata Sandi", icon: KeyRound },
   ];
 
   return (
     <div className="min-h-screen bg-slate-50 pb-20 sm:pb-6">
-      <header className="bg-slate-900 text-white px-4 py-3 sticky top-0 z-30">
+      <header className="bg-white border-b border-slate-200 px-4 py-3 sticky top-0 z-30">
         <div className="max-w-lg mx-auto flex items-center justify-between">
           <div>
             <div className="font-bold text-sm tracking-tight">Absensi Perusahaan</div>
-            {userName && <div className="text-xs text-slate-300">{userName}</div>}
+            {userName && <div className="text-xs text-slate-500">{userName}</div>}
           </div>
           <div className="flex items-center gap-2">
             {(role === "admin" || role === "super_admin") && (
               <Link
                 href="/admin"
-                className="px-2.5 py-1 rounded-md bg-sky-500/20 text-sky-300 text-xs font-medium flex items-center gap-1 hover:bg-sky-500/30"
+                className="px-2.5 py-1 rounded-md bg-teal-50 text-teal-800 text-xs font-medium flex items-center gap-1 hover:bg-teal-100"
               >
                 <Shield className="w-3.5 h-3.5" />
                 Admin
@@ -57,10 +58,11 @@ export default function EmployeeLayout({ children }) {
             <button
               type="button"
               onClick={handleLogout}
-              className="p-1.5 rounded-md text-slate-300 hover:text-white hover:bg-slate-800"
+              className="px-2.5 py-1.5 rounded-md text-xs font-medium text-slate-600 flex items-center gap-1 hover:bg-slate-100"
               title="Keluar"
             >
               <LogOut className="w-4 h-4" />
+              Keluar
             </button>
           </div>
         </div>
@@ -69,7 +71,7 @@ export default function EmployeeLayout({ children }) {
       <main className="max-w-lg mx-auto px-4 py-5">{children}</main>
 
       <nav className="fixed bottom-0 inset-x-0 bg-white border-t border-slate-200 z-30 sm:static sm:max-w-lg sm:mx-auto sm:rounded-xl sm:border sm:mt-4">
-        <div className="grid grid-cols-3">
+        <div className="grid grid-cols-4">
           {navItems.map((item) => {
             const Icon = item.icon;
             const active = pathname === item.href;
@@ -77,11 +79,12 @@ export default function EmployeeLayout({ children }) {
               <Link
                 key={item.href}
                 href={item.href}
-                className={`flex flex-col items-center py-2.5 text-xs font-medium ${
-                  active ? "text-slate-900" : "text-slate-400 hover:text-slate-600"
+                aria-current={active ? "page" : undefined}
+                className={`m-1.5 rounded-xl flex flex-col items-center py-2 text-xs font-medium ${
+                  active ? "bg-teal-50 text-teal-800" : "text-slate-500 hover:bg-slate-50"
                 }`}
               >
-                <Icon className={`w-5 h-5 mb-0.5 ${active ? "text-sky-600" : ""}`} />
+                <Icon className={`w-5 h-5 mb-0.5 `} />
                 {item.label}
               </Link>
             );

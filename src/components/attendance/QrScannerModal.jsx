@@ -9,11 +9,11 @@ export default function QrScannerModal({ open, onClose, onSubmitToken }) {
   if (!open) return null;
 
   return (
-    <div className="fixed inset-0 z-50 bg-slate-900/50 flex items-center justify-center p-4">
+    <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
       <div className="bg-white rounded-2xl max-w-sm w-full p-5 space-y-4">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2 font-semibold text-slate-900">
-            <QrCode className="w-5 h-5 text-sky-600" />
+            <QrCode className="w-5 h-5 text-teal-600" />
             <span>Verifikasi QR Gedung</span>
           </div>
           <button type="button" onClick={onClose} className="text-slate-400 hover:text-slate-700">
@@ -34,7 +34,7 @@ export default function QrScannerModal({ open, onClose, onSubmitToken }) {
           type="button"
           disabled={!token.trim()}
           onClick={() => onSubmitToken(token.trim())}
-          className="w-full py-2.5 rounded-lg bg-slate-900 text-white text-sm font-medium disabled:opacity-50"
+          className="w-full py-2.5 rounded-lg bg-teal-700 text-white text-sm font-medium disabled:opacity-50"
         >
           Simpan Token QR
         </button>

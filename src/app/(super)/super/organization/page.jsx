@@ -57,7 +57,7 @@ export default function SuperOrganizationPage() {
 
       <div className="bg-white rounded-xl border border-slate-200 p-5 space-y-4">
         <h2 className="font-semibold text-slate-900 flex items-center gap-2">
-          <Briefcase className="w-4 h-4 text-sky-600" />
+          <Briefcase className="w-4 h-4 text-teal-600" />
           Daftar Role
         </h2>
 
@@ -71,7 +71,7 @@ export default function SuperOrganizationPage() {
           />
           <button
             type="submit"
-            className="px-4 py-2 rounded-lg bg-slate-900 text-white text-sm font-medium"
+            className="px-4 py-2 rounded-lg bg-teal-700 text-white text-sm font-medium"
           >
             + Tambah Role
           </button>

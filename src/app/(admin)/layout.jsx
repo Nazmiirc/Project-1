@@ -68,7 +68,7 @@ export default function AdminLayout({ children }) {
 
   return (
     <div className="min-h-screen flex flex-col md:flex-row bg-slate-50">
-      <aside className="w-full md:w-64 bg-slate-900 text-slate-100 flex flex-col shrink-0">
+      <aside className="w-full md:w-64 bg-teal-950 text-slate-100 flex flex-col shrink-0">
         <div className="p-4 border-b border-slate-800 flex items-center justify-between">
           <div>
             <div className="font-bold text-sm">Panel Admin Absensi</div>
@@ -78,7 +78,7 @@ export default function AdminLayout({ children }) {
           </div>
           <Link
             href="/"
-            className="text-xs px-2 py-1 rounded bg-slate-800 text-sky-400 hover:bg-slate-700 flex items-center gap-1"
+            className="text-xs px-2 py-1 rounded bg-teal-900 text-teal-400 hover:bg-teal-800 flex items-center gap-1"
             title="Mode Karyawan"
           >
             <Clock className="w-3.5 h-3.5" />
@@ -99,8 +99,8 @@ export default function AdminLayout({ children }) {
                 href={item.href}
                 className={`flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm font-medium transition ${
                   active
-                    ? "bg-sky-600 text-white"
-                    : "text-slate-300 hover:bg-slate-800 hover:text-white"
+                    ? "bg-teal-600 text-white"
+                    : "text-slate-300 hover:bg-teal-900 hover:text-white"
                 }`}
               >
                 <Icon className="w-4 h-4 shrink-0" />
@@ -123,8 +123,8 @@ export default function AdminLayout({ children }) {
                     href={item.href}
                     className={`flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm font-medium transition ${
                       active
-                        ? "bg-sky-600 text-white"
-                        : "text-slate-300 hover:bg-slate-800 hover:text-white"
+                        ? "bg-teal-600 text-white"
+                        : "text-slate-300 hover:bg-teal-900 hover:text-white"
                     }`}
                   >
                     <Icon className="w-4 h-4 shrink-0" />
@@ -140,7 +140,7 @@ export default function AdminLayout({ children }) {
           <button
             type="button"
             onClick={handleLogout}
-            className="w-full flex items-center gap-2 px-3 py-2 rounded-lg text-sm text-slate-300 hover:bg-slate-800 hover:text-white"
+            className="w-full flex items-center gap-2 px-3 py-2 rounded-lg text-sm text-slate-300 hover:bg-teal-900 hover:text-white"
           >
             <LogOut className="w-4 h-4" />
             Keluar

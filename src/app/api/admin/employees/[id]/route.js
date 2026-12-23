@@ -20,6 +20,7 @@ export async function GET(_request, { params }) {
 export async function PATCH(request, { params }) {
   const authResult = await requireRole(["admin", "super_admin"]);
   if (authResult.error) return authResult.error;
+  const actor = authResult.user;
 
   const { id } = await params;
 
@@ -35,6 +36,48 @@ export async function PATCH(request, { params }) {
 
     const d = parsed.data;
     const updateValues = { updatedAt: new Date() };
+
+    if (d.role !== undefined) {
+      if (actor.role !== "super_admin") {
+        return NextResponse.json(
+          { error: "Hanya super admin yang boleh mengubah role akun." },
+          { status: 403 }
+        );
+      }
+
+      const [target] = await db
+        .select({ role: users.role })
+        .from(users)
+        .where(eq(users.id, id))
+        .limit(1);
+
+      if (!target) {
+        return NextResponse.json({ error: "Karyawan tidak ditemukan." }, { status: 404 });
+      }
+
+      if (actor.id === id && d.role !== target.role) {
+        return NextResponse.json(
+          { error: "Akun tidak boleh mengubah role dirinya sendiri." },
+          { status: 403 }
+        );
+      }
+
+      if (target.role === "super_admin" && d.role !== "super_admin") {
+        const superAdmins = await db
+          .select({ id: users.id })
+          .from(users)
+          .where(eq(users.role, "super_admin"));
+        if (superAdmins.length <= 1) {
+          return NextResponse.json(
+            { error: "Role tidak boleh diubah: masih hanya satu super admin." },
+            { status: 400 }
+          );
+        }
+      }
+
+      updateValues.role = d.role;
+    }
+
     if (d.name !== undefined) updateValues.name = d.name;
     if (d.email !== undefined) updateValues.email = d.email;
     if (d.nip !== undefined) {

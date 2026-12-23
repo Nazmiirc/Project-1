@@ -1,8 +1,9 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Clock, Lock, User, AlertCircle } from "lucide-react";
+import { AlertCircle, Clock, Lock, User } from "lucide-react";
 import { authClient } from "@/lib/auth-client";
 
 export default function LoginPage() {
@@ -21,15 +22,9 @@ export default function LoginPage() {
       const value = identifier.trim();
       let res;
       if (value.includes("@")) {
-        res = await authClient.signIn.email({
-          email: value,
-          password,
-        });
+        res = await authClient.signIn.email({ email: value, password });
       } else {
-        res = await authClient.signIn.username({
-          username: value,
-          password,
-        });
+        res = await authClient.signIn.username({ username: value, password });
       }
 
       if (res.error) {
@@ -38,7 +33,6 @@ export default function LoginPage() {
         return;
       }
 
-      // Check role from active endpoint to route cleanly
       const activeRes = await fetch("/api/attendances/active");
       if (activeRes.ok) {
         const activeData = await activeRes.json();
@@ -48,11 +42,10 @@ export default function LoginPage() {
         } else {
           router.push("/");
         }
-        router.refresh();
       } else {
         router.push("/");
-        router.refresh();
       }
+      router.refresh();
     } catch {
       setError("Terjadi kesalahan koneksi. Silakan coba lagi.");
       setLoading(false);
@@ -60,68 +53,84 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-slate-100 px-4 py-8">
-      <div className="w-full max-w-md bg-white rounded-2xl shadow-sm border border-slate-200 p-6 sm:p-8">
-        <div className="flex flex-col items-center text-center mb-6">
-          <div className="w-12 h-12 rounded-xl bg-slate-900 text-sky-400 flex items-center justify-center mb-3">
-            <Clock className="w-6 h-6" />
+    <div className="relative min-h-screen flex items-center justify-center overflow-hidden px-4 py-10">
+      <div className="pointer-events-none absolute -top-24 -left-24 h-72 w-72 rounded-full bg-teal-300/40 blur-3xl" />
+      <div className="pointer-events-none absolute -bottom-24 -right-24 h-72 w-72 rounded-full bg-sky-300/40 blur-3xl" />
+      <div className="pointer-events-none absolute top-1/3 left-1/2 h-64 w-64 -translate-x-1/2 rounded-full bg-violet-300/25 blur-3xl" />
+
+      <div className="relative w-full max-w-md">
+        <div className="glass p-6 sm:p-8">
+          <div className="mb-6 flex flex-col items-center text-center">
+            <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-teal-600 to-teal-800 text-white shadow-lg shadow-teal-900/20">
+              <Clock className="h-6 w-6" />
+            </div>
+            <h1 className="text-xl font-bold text-slate-900">Absensi Perusahaan</h1>
+            <p className="mt-1 text-sm text-slate-600">
+              Masuk dengan NIP atau email perusahaan
+            </p>
           </div>
-          <h1 className="text-xl font-bold text-slate-900">Absensi Perusahaan</h1>
-          <p className="text-sm text-slate-500 mt-1">
-            Masuk menggunakan NIP atau Email perusahaan
+
+          {error && (
+            <div className="mb-4 flex items-start gap-2 rounded-xl border border-red-200 bg-red-50/80 p-3 text-sm text-red-700">
+              <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+              <span>{error}</span>
+            </div>
+          )}
+
+          <form onSubmit={handleSubmit} className="space-y-4">
+            <div>
+              <label className="mb-1 block text-sm font-medium text-slate-700">
+                NIP atau Email
+              </label>
+              <div className="relative">
+                <User className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                <input
+                  type="text"
+                  required
+                  value={identifier}
+                  onChange={(e) => setIdentifier(e.target.value)}
+                  placeholder="Contoh: EMP001 atau nama@perusahaan.co.id"
+                  className="field pl-9"
+                />
+              </div>
+            </div>
+
+            <div>
+              <label className="mb-1 block text-sm font-medium text-slate-700">
+                Password
+              </label>
+              <div className="relative">
+                <Lock className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                <input
+                  type="password"
+                  required
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="Masukkan password"
+                  className="field pl-9"
+                />
+              </div>
+            </div>
+
+            <button type="submit" disabled={loading} className="btn-primary w-full">
+              {loading ? "Memproses..." : "Masuk"}
+            </button>
+          </form>
+
+          <p className="mt-5 text-center text-sm text-slate-600">
+            Belum punya akun?{" "}
+            <Link
+              href="/register"
+              className="font-semibold text-teal-700 underline-offset-2 hover:underline"
+            >
+              Daftar di sini
+            </Link>
           </p>
         </div>
 
-        {error && (
-          <div className="mb-4 p-3 rounded-lg bg-red-50 border border-red-200 text-red-700 text-sm flex items-start gap-2">
-            <AlertCircle className="w-4 h-4 mt-0.5 shrink-0" />
-            <span>{error}</span>
-          </div>
-        )}
-
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <div>
-            <label className="block text-sm font-medium text-slate-700 mb-1">
-              NIP atau Email
-            </label>
-            <div className="relative">
-              <User className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
-              <input
-                type="text"
-                required
-                value={identifier}
-                onChange={(e) => setIdentifier(e.target.value)}
-                placeholder="Contoh: EMP001 atau nama@perusahaan.co.id"
-                className="w-full pl-9 pr-3 py-2.5 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-slate-900"
-              />
-            </div>
-          </div>
-
-          <div>
-            <label className="block text-sm font-medium text-slate-700 mb-1">
-              Password
-            </label>
-            <div className="relative">
-              <Lock className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
-              <input
-                type="password"
-                required
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder="Masukkan password"
-                className="w-full pl-9 pr-3 py-2.5 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-slate-900"
-              />
-            </div>
-          </div>
-
-          <button
-            type="submit"
-            disabled={loading}
-            className="w-full py-2.5 px-4 rounded-lg bg-slate-900 hover:bg-slate-800 text-white font-medium text-sm transition disabled:opacity-50"
-          >
-            {loading ? "Memproses..." : "Masuk"}
-          </button>
-        </form>
+        <p className="mt-4 text-center text-xs text-slate-500">
+          Butuh akses? Hubungi admin agar akun karyawan aktifkan.
+        </p>
       </div>
     </div>
   );

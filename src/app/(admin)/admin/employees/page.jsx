@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { Download, KeyRound, Plus, Upload, X } from "lucide-react";
+import { Download, KeyRound, Plus, ShieldCheck, Upload, X } from "lucide-react";
 
 export default function AdminEmployeesPage() {
   const [employees, setEmployees] = useState([]);
@@ -16,6 +16,11 @@ export default function AdminEmployeesPage() {
   const [importFile, setImportFile] = useState(null);
   const [importResult, setImportResult] = useState(null);
   const [msg, setMsg] = useState("");
+  const [me, setMe] = useState(null);
+  const [roleTarget, setRoleTarget] = useState(null);
+  const [roleForm, setRoleForm] = useState("employee");
+  const [roleError, setRoleError] = useState("");
+  const [roleLoading, setRoleLoading] = useState(false);
 
   const [form, setForm] = useState({
     nip: "",
@@ -40,8 +45,46 @@ export default function AdminEmployeesPage() {
   }, [q]);
 
   useEffect(() => {
+    fetch("/api/attendances/active")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => setMe(d?.user || null))
+      .catch(() => {});
+  }, []);
+
+  useEffect(() => {
     loadData();
   }, [loadData]);
+
+  function openRoleEditor(emp) {
+    setRoleTarget(emp);
+    setRoleForm(emp.role);
+    setRoleError("");
+  }
+
+  async function handleRoleSubmit(e) {
+    e.preventDefault();
+    if (!roleTarget) return;
+    if (roleTarget.id === me?.id) {
+      setRoleError("Akun tidak boleh mengubah role dirinya sendiri.");
+      return;
+    }
+    setRoleLoading(true);
+    setRoleError("");
+    const res = await fetch(`/api/admin/employees/${roleTarget.id}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ role: roleForm }),
+    });
+    const json = await res.json();
+    setRoleLoading(false);
+    if (!res.ok) {
+      setRoleError(json.error || "Gagal mengubah role.");
+      return;
+    }
+    setMsg(`Role ${roleTarget.name} diubah menjadi ${roleForm}.`);
+    setRoleTarget(null);
+    await loadData();
+  }
 
   async function handleCreate(e) {
     e.preventDefault();
@@ -140,7 +183,7 @@ export default function AdminEmployeesPage() {
           <button
             type="button"
             onClick={() => setCreateOpen(true)}
-            className="px-4 py-2 rounded-lg bg-slate-900 text-white text-sm font-medium flex items-center gap-1.5"
+            className="px-4 py-2 rounded-lg bg-teal-700 text-white text-sm font-medium flex items-center gap-1.5"
           >
             <Plus className="w-4 h-4" />
             Tambah Karyawan
@@ -149,7 +192,7 @@ export default function AdminEmployeesPage() {
       </div>
 
       {msg && (
-        <div className="p-3 rounded-lg bg-sky-50 border border-sky-200 text-sky-800 text-sm">
+        <div className="p-3 rounded-lg bg-teal-50 border border-teal-200 text-teal-800 text-sm">
           {msg}
         </div>
       )}
@@ -160,11 +203,11 @@ export default function AdminEmployeesPage() {
           value={q}
           onChange={(e) => setQ(e.target.value)}
           placeholder="Cari NIP, nama, atau email..."
-          className="w-full max-w-sm px-3 py-1.5 rounded-lg border border-slate-300 text-sm"
+          className="field max-w-sm"
         />
       </div>
 
-      <div className="bg-white rounded-xl border border-slate-200 overflow-hidden">
+      <div className="glass-soft overflow-hidden">
         {loading ? (
           <div className="p-8 text-center text-sm text-slate-500">Memuat data karyawan...</div>
         ) : (
@@ -174,7 +217,8 @@ export default function AdminEmployeesPage() {
                 <tr>
                   <th className="px-4 py-3">NIP</th>
                   <th className="px-4 py-3">Nama & Email</th>
-                  <th className="px-4 py-3">Role</th>
+                  <th className="px-4 py-3">Jabatan</th>
+                  <th className="px-4 py-3">Akses</th>
                   <th className="px-4 py-3">Wajib Kerja</th>
                   <th className="px-4 py-3">Status</th>
                   <th className="px-4 py-3 text-right">Aksi</th>
@@ -190,6 +234,37 @@ export default function AdminEmployeesPage() {
                     </td>
                     <td className="px-4 py-3 text-xs text-slate-700 font-medium">
                       {emp.jobRoleName || "-"}
+                    </td>
+                    <td className="px-4 py-3">
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <span className={`inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium ${
+                          emp.role === "super_admin"
+                            ? "bg-amber-100 text-amber-800"
+                            : emp.role === "admin"
+                              ? "bg-sky-100 text-sky-800"
+                              : "bg-slate-100 text-slate-700"
+                        }`}>
+                          {emp.role === "super_admin"
+                            ? "Super Admin"
+                            : emp.role === "admin"
+                              ? "Admin"
+                              : "Employee"}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => openRoleEditor(emp)}
+                          disabled={me?.role !== "super_admin" || emp.id === me?.id}
+                          title={
+                            me?.role !== "super_admin"
+                              ? "Hanya super admin yang boleh mengubah role"
+                              : "Akun tidak boleh mengubah role dirinya sendiri"
+                          }
+                          className="inline-flex items-center gap-1 rounded-md border border-slate-200 px-2 py-0.5 text-xs font-medium text-slate-600 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
+                        >
+                          <ShieldCheck className="h-3 w-3" />
+                          Ubah
+                        </button>
+                      </div>
                     </td>
                     <td className="px-4 py-3 text-xs">{emp.workDurationMinutes} menit</td>
                     <td className="px-4 py-3">
@@ -232,8 +307,8 @@ export default function AdminEmployeesPage() {
       </div>
 
       {createOpen && (
-        <div className="fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-4">
-          <form onSubmit={handleCreate} className="bg-white rounded-2xl max-w-md w-full p-5 space-y-3">
+        <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
+          <form onSubmit={handleCreate} className="glass max-w-md w-full p-5 space-y-3">
             <div className="flex items-center justify-between">
               <h3 className="font-semibold text-slate-900">Tambah Karyawan</h3>
               <button type="button" onClick={() => setCreateOpen(false)}>
@@ -283,7 +358,7 @@ export default function AdminEmployeesPage() {
             </select>
             <button
               type="submit"
-              className="w-full py-2.5 rounded-lg bg-slate-900 text-white text-sm font-medium"
+              className="w-full py-2.5 rounded-lg bg-teal-700 text-white text-sm font-medium"
             >
               Simpan Karyawan
             </button>
@@ -292,8 +367,8 @@ export default function AdminEmployeesPage() {
       )}
 
       {resetTarget && (
-        <div className="fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-4">
-          <form onSubmit={handleResetPassword} className="bg-white rounded-2xl max-w-sm w-full p-5 space-y-4">
+        <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
+          <form onSubmit={handleResetPassword} className="glass max-w-sm w-full p-5 space-y-4">
             <div className="flex items-center justify-between">
               <h3 className="font-semibold text-slate-900">Reset Password: {resetTarget.name}</h3>
               <button type="button" onClick={() => setResetTarget(null)}>
@@ -311,7 +386,7 @@ export default function AdminEmployeesPage() {
             />
             <button
               type="submit"
-              className="w-full py-2.5 rounded-lg bg-slate-900 text-white text-sm font-medium"
+              className="w-full py-2.5 rounded-lg bg-teal-700 text-white text-sm font-medium"
             >
               Reset Password
             </button>
@@ -319,9 +394,64 @@ export default function AdminEmployeesPage() {
         </div>
       )}
 
+      {roleTarget && (
+        <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
+        <form onSubmit={handleRoleSubmit} className="glass w-full max-w-sm space-y-4 p-5">
+          <div className="flex items-center justify-between">
+            <h3 className="font-semibold text-slate-900">Ubah Role: {roleTarget.name}</h3>
+            <button type="button" onClick={() => setRoleTarget(null)}>
+              <X className="h-5 w-5 text-slate-400" />
+            </button>
+          </div>
+
+          <p className="text-xs text-slate-600">
+            NIP {roleTarget.nip} · Jabatan: {roleTarget.jobRoleName || "-"}
+          </p>
+
+          <div>
+            <label className="mb-1 block text-sm font-medium text-slate-700">Role akun</label>
+            <select
+              value={roleForm}
+              onChange={(e) => setRoleForm(e.target.value)}
+              className="field"
+            >
+              <option value="employee">Employee</option>
+              <option value="admin">Admin</option>
+              {me?.role === "super_admin" && <option value="super_admin">Super Admin</option>}
+            </select>
+          </div>
+
+          {roleError && (
+            <div className="rounded-lg bg-red-50 px-3 py-2 text-xs text-red-700">{roleError}</div>
+          )}
+
+          <div className="flex gap-2">
+            <button
+              type="button"
+              onClick={() => setRoleTarget(null)}
+              className="flex-1 rounded-xl border border-slate-200 bg-white/70 px-3 py-2 text-sm font-semibold text-slate-700 transition hover:bg-white"
+            >
+              Batal
+            </button>
+            <button
+              type="submit"
+              disabled={roleLoading}
+              className="flex-1 rounded-xl bg-teal-700 px-3 py-2 text-sm font-semibold text-white transition hover:bg-teal-800 disabled:opacity-60"
+            >
+              {roleLoading ? "Menyimpan..." : "Simpan"}
+            </button>
+          </div>
+
+          <p className="text-xs text-slate-500">
+            Super admin hanya dapat diberikan oleh super admin. Perubahan berlaku langsung.
+          </p>
+        </form>
+        </div>
+      )}
+
       {importOpen && (
-        <div className="fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-4">
-          <form onSubmit={handleBulkImport} className="bg-white rounded-2xl max-w-md w-full p-5 space-y-4">
+        <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
+          <form onSubmit={handleBulkImport} className="glass max-w-md w-full p-5 space-y-4">
             <div className="flex items-center justify-between">
               <h3 className="font-semibold text-slate-900">Impor Massal Karyawan (.xlsx / .csv)</h3>
               <button type="button" onClick={() => setImportOpen(false)}>
@@ -344,7 +474,7 @@ export default function AdminEmployeesPage() {
             )}
             <button
               type="submit"
-              className="w-full py-2.5 rounded-lg bg-slate-900 text-white text-sm font-medium"
+              className="w-full py-2.5 rounded-lg bg-teal-700 text-white text-sm font-medium"
             >
               Mulai Impor
             </button>

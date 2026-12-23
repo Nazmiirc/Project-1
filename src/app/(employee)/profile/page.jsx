@@ -1,0 +1,287 @@
+"use client";
+
+import { useCallback, useEffect, useRef, useState } from "react";
+import Link from "next/link";
+import { ArrowLeft, Camera, CheckCircle2, Loader2, User as UserIcon } from "lucide-react";
+
+function initials(name) {
+  return (name || "?")
+    .split(" ")
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0].toUpperCase())
+    .join("");
+}
+
+function loadImage(file) {
+  return new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      URL.revokeObjectURL(url);
+      resolve(img);
+    };
+    img.onerror = () => {
+      URL.revokeObjectURL(url);
+      reject(new Error("File bukan gambar yang valid."));
+    };
+    img.src = url;
+  });
+}
+
+async function compressPhoto(file) {
+  const img = await loadImage(file);
+  const maxSize = 720;
+  const scale = Math.min(1, maxSize / Math.max(img.width, img.height));
+  const width = Math.max(1, Math.round(img.width * scale));
+  const height = Math.max(1, Math.round(img.height * scale));
+
+  const canvas = document.createElement("canvas");
+  canvas.width = width;
+  canvas.height = height;
+  const ctx = canvas.getContext("2d");
+  ctx.fillStyle = "#ffffff";
+  ctx.fillRect(0, 0, width, height);
+  ctx.drawImage(img, 0, 0, width, height);
+
+  const blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/jpeg", 0.82));
+  if (!blob) throw new Error("Gagal memproses gambar.");
+  return blob;
+}
+
+export default function ProfilePage() {
+  const [profile, setProfile] = useState(null);
+  const [bio, setBio] = useState("");
+  const [preview, setPreview] = useState("");
+  const [file, setFile] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [uploading, setUploading] = useState(false);
+  const [savingBio, setSavingBio] = useState(false);
+  const [msg, setMsg] = useState("");
+  const [error, setError] = useState("");
+  const inputRef = useRef(null);
+
+  const load = useCallback(async () => {
+    setLoading(true);
+    setError("");
+    try {
+      const res = await fetch("/api/profile");
+      const json = await res.json();
+      if (!res.ok) throw new Error(json.error || "Gagal memuat profil.");
+      setProfile(json.user);
+      setBio(json.user.bio || "");
+      setPreview(json.user.imageUrl || "");
+    } catch (err) {
+      setError(err.message || "Gagal memuat profil.");
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    load();
+  }, [load]);
+
+  function onPickFile(e) {
+    const selected = e.target.files?.[0] || null;
+    setError("");
+    setMsg("");
+    if (!selected) return;
+    if (!["image/jpeg", "image/png", "image/webp"].includes(selected.type)) {
+      setError("Format foto harus JPG, PNG, atau WebP.");
+      e.target.value = "";
+      return;
+    }
+    if (selected.size > 5 * 1024 * 1024) {
+      setError("Ukuran foto maksimal 5 MB.");
+      e.target.value = "";
+      return;
+    }
+    setFile(selected);
+    setPreview(URL.createObjectURL(selected));
+  }
+
+  async function onUploadPhoto() {
+    if (!file) return;
+    setUploading(true);
+    setError("");
+    setMsg("");
+    try {
+      const compressed = await compressPhoto(file);
+      const form = new FormData();
+      form.append("file", compressed, "profile.jpg");
+      const res = await fetch("/api/profile/photo", { method: "POST", body: form });
+      const json = await res.json();
+      if (!res.ok) throw new Error(json.error || "Gagal mengunggah foto profil.");
+
+      setProfile((prev) => ({ ...prev, imageUrl: json.imageUrl, image: json.image }));
+      setPreview(json.imageUrl || "");
+      setFile(null);
+      if (inputRef.current) inputRef.current.value = "";
+      setMsg("Foto profil diperbarui.");
+    } catch (err) {
+      setError(err.message || "Gagal mengunggah foto profil.");
+    } finally {
+      setUploading(false);
+    }
+  }
+
+  async function onSaveBio(e) {
+    e.preventDefault();
+    setSavingBio(true);
+    setError("");
+    setMsg("");
+    try {
+      const res = await fetch("/api/profile", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ bio }),
+      });
+      const json = await res.json();
+      if (!res.ok) throw new Error(json.error || "Gagal menyimpan bio.");
+      setProfile((prev) => ({ ...prev, bio: json.user.bio }));
+      setMsg("Bio diperbarui.");
+    } catch (err) {
+      setError(err.message || "Gagal menyimpan bio.");
+    } finally {
+      setSavingBio(false);
+    }
+  }
+
+  if (loading) {
+    return (
+      <div className="mx-auto max-w-lg p-6 text-center text-sm text-slate-600">
+        Memuat profil...
+      </div>
+    );
+  }
+
+  return (
+    <div className="mx-auto max-w-2xl space-y-4">
+      <div className="flex items-center justify-between">
+        <Link
+          href="/"
+          className="inline-flex items-center gap-1.5 rounded-lg px-2 py-1 text-sm text-slate-600 transition hover:bg-white/60 hover:text-slate-900"
+        >
+          <ArrowLeft className="h-4 w-4" />
+          Kembali
+        </Link>
+        {(profile?.role === "admin" || profile?.role === "super_admin") && (
+          <Link
+            href="/admin"
+            className="rounded-lg px-2 py-1 text-sm font-medium text-teal-700 transition hover:bg-white/60"
+          >
+            Panel Admin
+          </Link>
+        )}
+      </div>
+
+      {msg && (
+        <div className="glass-soft flex items-start gap-2 border-emerald-200 bg-emerald-50/80 p-3 text-sm text-emerald-800">
+          <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" />
+          <span>{msg}</span>
+        </div>
+      )}
+
+      {error && (
+        <div className="glass-soft flex items-start gap-2 border-red-200 bg-red-50/80 p-3 text-sm text-red-700">
+          <UserIcon className="mt-0.5 h-4 w-4 shrink-0" />
+          <span>{error}</span>
+        </div>
+      )}
+
+      <div className="glass p-5 sm:p-6">
+        <div className="flex flex-col gap-5 sm:flex-row sm:items-start">
+          <div className="relative shrink-0">
+            <div className="h-28 w-28 overflow-hidden rounded-3xl border border-white/60 bg-slate-100 shadow-inner">
+              {preview ? (
+                <img
+                  src={preview}
+                  alt={profile?.name || "Foto profil"}
+                  className="h-full w-full object-cover"
+                />
+              ) : (
+                <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-teal-600 to-teal-800 text-3xl font-bold text-white">
+                  {initials(profile?.name)}
+                </div>
+              )}
+            </div>
+            <button
+              type="button"
+              onClick={() => inputRef.current?.click()}
+              className="absolute -bottom-2 -right-2 rounded-full bg-teal-700 p-2 text-white shadow-lg transition hover:bg-teal-800 active:scale-95"
+              title="Ubah foto profil"
+            >
+              <Camera className="h-4 w-4" />
+            </button>
+            <input
+              ref={inputRef}
+              type="file"
+              accept="image/jpeg,image/png,image/webp"
+              className="hidden"
+              onChange={onPickFile}
+            />
+          </div>
+
+          <div className="min-w-0 flex-1">
+            <h1 className="text-xl font-bold text-slate-900">{profile?.name}</h1>
+            <p className="mt-1 text-sm text-slate-600">{profile?.email}</p>
+            <p className="mt-1 font-mono text-xs text-slate-500">NIP {profile?.nip} · {profile?.role}</p>
+
+            <div className="mt-4">
+              <div className="mb-1 flex items-center justify-between">
+                <label htmlFor="bio" className="block text-sm font-medium text-slate-700">
+                  Bio
+                </label>
+                <span className="text-xs text-slate-500">{bio.length}/200</span>
+              </div>
+              <textarea
+                id="bio"
+                value={bio}
+                onChange={(e) => setBio(e.target.value)}
+                maxLength={200}
+                rows={3}
+                placeholder="Tulis bio singkat (jabatan, hobi, atau semacamnya)"
+                className="field resize-none"
+              />
+            </div>
+
+            <div className="mt-3 flex flex-wrap gap-2">
+              <button
+                type="button"
+                onClick={() => inputRef.current?.click()}
+                disabled={uploading}
+                className="inline-flex items-center gap-2 rounded-xl border border-slate-200/80 bg-white/70 px-3.5 py-2 text-sm font-semibold text-slate-700 transition hover:bg-white disabled:opacity-60"
+              >
+                {uploading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Camera className="h-4 w-4" />}
+                {uploading ? "Mengunggoh..." : file ? "Unggah Foto" : "Pilih Foto"}
+              </button>
+              {file && (
+                <button
+                  type="button"
+                  onClick={onUploadPhoto}
+                  disabled={uploading}
+                  className="btn-primary"
+                >
+                  Simpan Foto
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={onSaveBio}
+                disabled={savingBio}
+                className="inline-flex items-center gap-2 rounded-xl bg-slate-900 px-3.5 py-2 text-sm font-semibold text-white transition hover:bg-teal-900 disabled:opacity-60"
+              >
+                {savingBio ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
+                Simpan Bio
+              </button>
+            </div>
+            <p className="mt-2 text-xs text-slate-500">
+              Foto diproses otomatis (maks. 720px) dan disimpan privat. Bio maksimal 200 karakter.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}

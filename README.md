@@ -2,6 +2,15 @@
 
 Aplikasi absensi karyawan berbasis web (Mobile-First PWA + Desktop Admin) sesuai spesifikasi **PRD v1.2** menggunakan stack JavaScript murni (`.js`/`.jsx`).
 
+## Fitur
+
+- **Absensi karyawan:** clock-in/clock-out dengan selfie, GPS, QR gedung, dan riwayat.
+- **Panel admin:** monitoring absensi, koreksi/manual entry, laporan Excel, dan kelola data karyawan.
+- **Manajemen role (super admin):** hanya super admin yang boleh mengubah role akun karyawan (`employee`, `admin`, `super_admin`) dari halaman Data Karyawan. Admin tidak dapat mengubah role, dan akun tidak boleh mengubah role dirinya sendiri. Super admin terakhir tidak bisa diubah.
+- **Pendaftaran akun:** halaman `/register` untuk karyawan yang sudah punya NIP. Role selalu `employee`; super admin tidak bisa dibuat lewat pendaftaran.
+- **Profil user:** foto profil (di-upload dan dikompres, disimpan privat) dan bio maksimal 200 karakter. Foto dapat diubah kapan saja di halaman Profil.
+- **UI:** glassmorphism dengan latar gradient, hover/focus states, dan responsive mobile-first.
+
 ## Tech Stack
 - **Framework:** Next.js 16 App Router (`src/proxy.js`) + React 19
 - **Styling:** Tailwind CSS v4
@@ -38,3 +47,5 @@ Aplikasi absensi karyawan berbasis web (Mobile-First PWA + Desktop Admin) sesuai
    npm test
    npm run build
    ```
+
+Catatan: kolom `users.bio` ditambahkan dengan `npm run db:push`. Foto profil memakai penyimpanan privat yang sama dengan selfie (Cloudflare R2 bila `R2_*` terisi, fallback `.local-uploads/` di dev). Untuk produksi, isi kredensial R2 agar foto profil tidak butuh fallback lokal.

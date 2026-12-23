@@ -88,11 +88,11 @@ export default function AdminDashboardPage() {
             </div>
 
             <div className="bg-white rounded-xl border border-slate-200 p-4">
-              <div className="flex items-center justify-between text-xs text-sky-600 font-medium">
+              <div className="flex items-center justify-between text-xs text-teal-600 font-medium">
                 <span>Sedang Bekerja (OPEN)</span>
                 <Clock className="w-4 h-4" />
               </div>
-              <div className="text-2xl font-bold text-sky-700 mt-1">{s.open ?? 0}</div>
+              <div className="text-2xl font-bold text-teal-700 mt-1">{s.open ?? 0}</div>
             </div>
 
             <div className="bg-white rounded-xl border border-rose-200 p-4">
@@ -128,7 +128,7 @@ export default function AdminDashboardPage() {
               </h2>
               <Link
                 href="/admin/attendances?status=INCOMPLETE"
-                className="text-xs text-sky-600 hover:underline font-medium"
+                className="text-xs text-teal-600 hover:underline font-medium"
               >
                 Kelola di Monitoring →
               </Link>
