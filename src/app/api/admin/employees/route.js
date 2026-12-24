@@ -3,6 +3,7 @@ import { and, asc, eq, ilike, or } from "drizzle-orm";
 import { requireRole } from "@/lib/guards";
 import { getAuth } from "@/lib/auth";
 import { db } from "@/lib/db";
+import { getSignedPhotoUrl } from "@/lib/r2";
 import { jobRoles, users } from "@/lib/db/schema";
 import { createEmployeeSchema } from "@/lib/validators/admin";
 
@@ -37,6 +38,8 @@ export async function GET(request) {
       jobRoleName: jobRoles.name,
       workDurationMinutes: users.workDurationMinutes,
       isActive: users.isActive,
+      image: users.image,
+      bio: users.bio,
       createdAt: users.createdAt,
     })
     .from(users)
@@ -44,7 +47,21 @@ export async function GET(request) {
     .where(conditions.length > 0 ? and(...conditions) : undefined)
     .orderBy(asc(users.name));
 
-  return NextResponse.json({ data: rows });
+  const data = await Promise.all(
+    rows.map(async (row) => {
+      let imageUrl = null;
+      if (row.image) {
+        try {
+          imageUrl = await getSignedPhotoUrl(row.image, 600);
+        } catch {
+          imageUrl = null;
+        }
+      }
+      return { ...row, imageUrl };
+    })
+  );
+
+  return NextResponse.json({ data });
 }
 
 export async function POST(request) {
