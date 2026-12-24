@@ -77,7 +77,9 @@ export default function EmployeeLayout({ children }) {
         </div>
       </header>
 
-      <main className="max-w-lg mx-auto px-4 py-5">{children}</main>
+      <main key={pathname} className="max-w-lg mx-auto animate-slide-up px-4 py-5">
+        {children}
+      </main>
 
       <nav className="fixed bottom-0 inset-x-0 glass-bar border-t border-slate-200 z-30 sm:static sm:max-w-lg sm:mx-auto sm:rounded-xl sm:border sm:mt-4">
         <div className="grid grid-cols-4">

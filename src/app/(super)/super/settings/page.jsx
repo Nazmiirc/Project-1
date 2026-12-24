@@ -40,7 +40,22 @@ export default function SuperSettingsPage() {
     if (res.ok) setSaved(true);
   }
 
-  if (loading) return <div className="p-6 text-sm text-slate-500">Memuat pengaturan...</div>;
+  if (loading) {
+    return (
+      <div className="max-w-xl space-y-4" aria-busy="true" aria-label="Memuat pengaturan">
+        <div className="skeleton h-8 w-64" />
+        <div className="skeleton h-4 w-full" />
+        <div className="glass p-6 space-y-4">
+          {[0, 1, 2, 3].map((i) => (
+            <div key={i} className="space-y-2">
+              <div className="skeleton h-4 w-40" />
+              <div className="skeleton h-10 w-full" />
+            </div>
+          ))}
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="max-w-xl space-y-5">

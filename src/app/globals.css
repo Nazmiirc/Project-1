@@ -59,6 +59,17 @@ body {
   background-clip: padding-box;
 }
 
+.sidebar-shell {
+  width: 100%;
+}
+
+@media (min-width: 768px) {
+  .sidebar-shell {
+    width: var(--sidebar-w, 18rem);
+    flex-basis: var(--sidebar-w, 18rem);
+  }
+}
+
 .card {
   border-radius: 1.5rem;
   border: 1px solid rgba(76, 29, 149, 0.1);
@@ -74,7 +85,7 @@ body {
   background: linear-gradient(145deg, rgba(255, 255, 255, 0.94), rgba(255, 255, 255, 0.74));
   box-shadow: var(--shadow-lg);
   backdrop-filter: blur(22px);
-  animation: fade-in 0.4s ease-out both;
+  animation: slide-up 0.45s cubic-bezier(0.22, 0.61, 0.36, 1) both;
 }
 
 .glass-soft {

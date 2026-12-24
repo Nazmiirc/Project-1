@@ -43,7 +43,17 @@ export default function SuperAuditLogsPage() {
 
       <div className="glass-soft overflow-hidden">
         {loading ? (
-          <div className="p-8 text-center text-sm text-slate-500">Memuat audit log...</div>
+          <div className="divide-y divide-slate-100" aria-busy="true" aria-label="Memuat audit log">
+            {[0, 1, 2, 3].map((i) => (
+              <div key={i} className="grid grid-cols-5 gap-4 px-4 py-3">
+                <div className="skeleton h-4 w-24" />
+                <div className="skeleton h-4 w-32" />
+                <div className="skeleton h-4 w-28" />
+                <div className="skeleton h-4 w-24" />
+                <div className="skeleton h-4 w-20" />
+              </div>
+            ))}
+          </div>
         ) : logs.length === 0 ? (
           <div className="p-8 text-center text-sm text-slate-500">Belum ada catatan audit.</div>
         ) : (

@@ -240,7 +240,19 @@ export default function AdminEmployeesPage() {
 
       <div className="glass-soft overflow-hidden">
         {loading ? (
-          <div className="p-8 text-center text-sm text-slate-500">Memuat data karyawan...</div>
+          <div className="divide-y divide-slate-100" aria-busy="true" aria-label="Memuat data karyawan">
+            {[0, 1, 2, 3, 4].map((i) => (
+              <div key={i} className="grid grid-cols-7 gap-4 px-4 py-3">
+                <div className="skeleton h-4 w-16" />
+                <div className="skeleton h-4 w-32" />
+                <div className="skeleton h-4 w-24" />
+                <div className="skeleton h-4 w-16" />
+                <div className="skeleton h-4 w-20" />
+                <div className="skeleton h-6 w-20 justify-self-end rounded-full" />
+                <div className="skeleton h-6 w-16 justify-self-end rounded" />
+              </div>
+            ))}
+          </div>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-sm text-left">

@@ -150,8 +150,14 @@ export default function ProfilePage() {
 
   if (loading) {
     return (
-      <div className="mx-auto max-w-lg p-6 text-center text-sm text-slate-600">
-        Memuat profil...
+      <div className="mx-auto max-w-2xl space-y-4" aria-busy="true" aria-label="Memuat profil">
+        <div className="glass p-6 space-y-4">
+          <div className="skeleton h-8 w-40" />
+          <div className="skeleton h-24 w-24 rounded-full" />
+          <div className="skeleton h-4 w-full" />
+          <div className="skeleton h-4 w-2/3" />
+          <div className="skeleton h-10 w-full" />
+        </div>
       </div>
     );
   }

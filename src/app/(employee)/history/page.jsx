@@ -55,8 +55,16 @@ export default function EmployeeHistoryPage() {
       )}
 
       {loading ? (
-        <div className="glass-soft p-6 text-center text-sm text-slate-500">
-          Memuat riwayat...
+        <div className="space-y-2.5" aria-busy="true" aria-label="Memuat riwayat">
+          {[0, 1, 2].map((i) => (
+            <div key={i} className="glass-soft p-3.5 flex items-center justify-between">
+              <div className="space-y-2">
+                <div className="skeleton h-4 w-32" />
+                <div className="skeleton h-3 w-56" />
+              </div>
+              <div className="skeleton h-6 w-24 rounded-full" />
+            </div>
+          ))}
         </div>
       ) : records.length === 0 ? (
         <div className="glass-soft p-6 text-center text-sm text-slate-500">
