@@ -75,7 +75,7 @@ export default function RegisterPage() {
   }
 
   return (
-    <div className="relative min-h-screen flex items-center justify-center overflow-hidden px-4 py-10">
+    <div className="relative min-h-screen flex items-center justify-center overflow-x-hidden px-4 py-10">
       <div className="pointer-events-none absolute -top-24 -right-24 h-72 w-72 rounded-full bg-purple-300/40 blur-3xl" />
       <div className="pointer-events-none absolute -bottom-24 -left-24 h-72 w-72 rounded-full bg-indigo-300/40 blur-3xl" />
 

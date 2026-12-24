@@ -53,7 +53,7 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="relative min-h-screen flex items-center justify-center overflow-hidden px-4 py-10">
+    <div className="relative min-h-screen flex items-center justify-center overflow-x-hidden px-4 py-10">
       <div className="pointer-events-none absolute -top-24 -left-24 h-72 w-72 rounded-full bg-purple-300/40 blur-3xl" />
       <div className="pointer-events-none absolute -bottom-24 -right-24 h-72 w-72 rounded-full bg-indigo-300/40 blur-3xl" />
       <div className="pointer-events-none absolute top-1/3 left-1/2 h-64 w-64 -translate-x-1/2 rounded-full bg-violet-300/25 blur-3xl" />
@@ -90,7 +90,7 @@ export default function LoginPage() {
                   value={identifier}
                   onChange={(e) => setIdentifier(e.target.value)}
                   placeholder="Contoh: EMP001 atau nama@perusahaan.co.id"
-                  className="field pl-9"
+                  className="field field-icon pl-9"
                 />
               </div>
             </div>
@@ -107,7 +107,7 @@ export default function LoginPage() {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="Masukkan password"
-                  className="field pl-9"
+                  className="field field-icon pl-9"
                 />
               </div>
             </div>

@@ -87,15 +87,17 @@ export default function AdminLayout({ children }) {
               <div className="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-purple-500 to-indigo-600 text-white shadow-lg shadow-purple-900/40">
                 <ShieldCheck className="h-5 w-5" />
               </div>
-              <div className={`min-w-0 ${collapsed ? "md:hidden" : ""}`}>
-                <div className="text-sm font-bold tracking-tight">Absensi</div>
-                <div className="text-[11px] text-purple-200/70">Panel Supervisi</div>
-              </div>
+              {!collapsed && (
+                <div className="min-w-0">
+                  <div className="text-sm font-bold tracking-tight">Absensi</div>
+                  <div className="text-[11px] text-purple-200/70">Panel Supervisi</div>
+                </div>
+              )}
             </div>
             <div className="flex shrink-0 items-center gap-1.5">
               <Link
                 href="/"
-                className={`text-[11px] px-2.5 py-1.5 rounded-xl bg-purple-900/70 text-purple-200 hover:bg-purple-800/80 flex items-center gap-1 ${collapsed ? "md:hidden" : ""}`}
+                className={`text-[11px] px-2.5 py-1.5 rounded-xl bg-purple-900/70 text-purple-200 hover:bg-purple-800/80 flex items-center gap-1 ${collapsed ? "hidden" : ""}`}
                 title="Mode Karyawan"
               >
                 <Clock className="w-3.5 h-3.5" />
@@ -107,7 +109,7 @@ export default function AdminLayout({ children }) {
                 aria-label={collapsed ? "Buka sidebar" : "Tutup sidebar"}
                 title={collapsed ? "Buka sidebar" : "Tutup sidebar"}
                 aria-expanded={!collapsed}
-                className="grid h-8 w-8 place-items-center rounded-xl border border-white/10 bg-white/5 text-purple-200 transition hover:bg-white/10"
+                className="hidden h-8 w-8 place-items-center rounded-xl border border-white/10 bg-white/5 text-purple-200 transition hover:bg-white/10 md:grid"
               >
                 {collapsed ? <ChevronRight className="h-4 w-4" /> : <ChevronLeft className="h-4 w-4" />}
               </button>
@@ -168,14 +170,18 @@ export default function AdminLayout({ children }) {
                   <Link
                     key={item.href}
                     href={item.href}
+                    aria-label={item.label}
+                    title={item.label}
                     className={`flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm font-medium transition ${
+                      collapsed ? "md:justify-center md:px-2" : ""
+                    } ${
                       active
                         ? "bg-gradient-to-r from-purple-600 to-indigo-600 text-white shadow-lg shadow-purple-900/40"
                         : "text-slate-300 hover:bg-white/5 hover:text-white"
                     }`}
                   >
                     <Icon className="w-4 h-4 shrink-0" />
-                    {item.label}
+                    <span className={collapsed ? "hidden" : ""}>{item.label}</span>
                   </Link>
                 );
               })}

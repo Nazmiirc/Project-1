@@ -19,7 +19,8 @@ export function proxy(request) {
     pathname.startsWith("/_next/") ||
     pathname.startsWith("/icons/") ||
     pathname === "/manifest.json" ||
-    pathname === "/login"
+    pathname === "/login" ||
+    pathname === "/register"
   ) {
     return response;
   }

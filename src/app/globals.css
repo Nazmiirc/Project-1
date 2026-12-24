@@ -110,7 +110,8 @@ body {
   border-radius: 0.75rem;
   border: 1px solid rgba(124, 58, 237, 0.2);
   background-color: rgba(255, 255, 255, 0.92);
-  padding: 0.625rem 0.75rem;
+  padding-block: 0.625rem;
+  padding-inline: 0.75rem;
   font-size: 0.875rem;
   color: var(--text-main);
   box-shadow: var(--shadow-sm);
@@ -125,6 +126,10 @@ body {
 .field:focus {
   border-color: rgba(124, 58, 237, 0.6);
   box-shadow: 0 0 0 4px rgba(124, 58, 237, 0.15);
+}
+
+.field-icon {
+  padding-left: 2.75rem;
 }
 
 .btn-primary {
