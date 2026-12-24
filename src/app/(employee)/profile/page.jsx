@@ -2,7 +2,8 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, Camera, CheckCircle2, Loader2, User as UserIcon } from "lucide-react";
+import { AlertCircle, ArrowLeft, Camera, CheckCircle2, KeyRound, Loader2, User as UserIcon } from "lucide-react";
+import { formatWibTime } from "@/lib/time";
 
 function initials(name) {
   return (name || "?")
@@ -49,6 +50,115 @@ async function compressPhoto(file) {
   return blob;
 }
 
+function PasswordForm() {
+  const [currentPassword, setCurrentPassword] = useState("");
+  const [newPassword, setNewPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+  const [success, setSuccess] = useState("");
+
+  async function handleSubmit(e) {
+    e.preventDefault();
+    setError("");
+    setSuccess("");
+
+    if (newPassword !== confirmPassword) {
+      setError("Konfirmasi password baru tidak cocok.");
+      return;
+    }
+
+    setLoading(true);
+    try {
+      const res = await fetch("/api/me/password", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          current_password: currentPassword,
+          new_password: newPassword,
+        }),
+      });
+      const json = await res.json();
+      if (!res.ok) {
+        setError(json.error || "Gagal mengubah password.");
+      } else {
+        setSuccess("Password berhasil diperbarui.");
+        setCurrentPassword("");
+        setNewPassword("");
+        setConfirmPassword("");
+      }
+    } catch {
+      setError("Gagal terhubung ke server.");
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  return (
+    <form onSubmit={handleSubmit} className="space-y-3">
+      {error && (
+        <div className="flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 p-3 text-xs text-red-700 dark:border-red-500/20 dark:bg-red-500/10 dark:text-red-300">
+          <AlertCircle className="h-4 w-4 shrink-0" />
+          <span>{error}</span>
+        </div>
+      )}
+
+      {success && (
+        <div className="flex items-center gap-2 rounded-lg border border-emerald-200 bg-emerald-50 p-3 text-xs text-emerald-700 dark:border-emerald-500/20 dark:bg-emerald-500/10 dark:text-emerald-300">
+          <CheckCircle2 className="h-4 w-4 shrink-0" />
+          <span>{success}</span>
+        </div>
+      )}
+
+      <div>
+        <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-300">
+          Password Saat Ini
+        </label>
+        <input
+          type="password"
+          required
+          value={currentPassword}
+          onChange={(e) => setCurrentPassword(e.target.value)}
+          className="field"
+        />
+      </div>
+      <div>
+        <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-300">
+          Password Baru
+        </label>
+        <input
+          type="password"
+          required
+          minLength={6}
+          value={newPassword}
+          onChange={(e) => setNewPassword(e.target.value)}
+          className="field"
+        />
+      </div>
+      <div>
+        <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-300">
+          Konfirmasi Password Baru
+        </label>
+        <input
+          type="password"
+          required
+          minLength={6}
+          value={confirmPassword}
+          onChange={(e) => setConfirmPassword(e.target.value)}
+          className="field"
+        />
+      </div>
+      <button
+        type="submit"
+        disabled={loading}
+        className="btn-primary w-full"
+      >
+        {loading ? "Menyimpan..." : "Simpan Password Baru"}
+      </button>
+    </form>
+  );
+}
+
 export default function ProfilePage() {
   const [profile, setProfile] = useState(null);
   const [bio, setBio] = useState("");
@@ -59,6 +169,7 @@ export default function ProfilePage() {
   const [savingBio, setSavingBio] = useState(false);
   const [msg, setMsg] = useState("");
   const [error, setError] = useState("");
+  const [attendance, setAttendance] = useState(null);
   const inputRef = useRef(null);
 
   const load = useCallback(async () => {
@@ -81,6 +192,28 @@ export default function ProfilePage() {
   useEffect(() => {
     load();
   }, [load]);
+
+  useEffect(() => {
+    let cancelled = false;
+    fetch("/api/attendances/active")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => {
+        if (!cancelled) setAttendance(d);
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const todayRecord = attendance?.today_record;
+  const clockIn = attendance?.active_session?.clock_in_at || todayRecord?.clock_in_at;
+  const clockOut = attendance?.active_session?.clock_out_at || todayRecord?.clock_out_at;
+  const attendanceStatus = attendance?.active_session
+    ? "Sedang bekerja"
+    : attendance?.today_record
+      ? "Sudah absen hari ini"
+      : "Belum absen hari ini";
 
   function onPickFile(e) {
     const selected = e.target.files?.[0] || null;
@@ -286,6 +419,52 @@ export default function ProfilePage() {
               Foto diproses otomatis (maks. 720px) dan disimpan privat. Bio maksimal 200 karakter.
             </p>
           </div>
+        </div>
+      </div>
+
+      <div className="glass p-5">
+        <div className="flex items-start justify-between gap-3">
+          <div className="min-w-0">
+            <h2 className="text-base font-bold text-slate-900 dark:text-white">
+              Absensi Hari Ini
+            </h2>
+            <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
+              {attendanceStatus}
+            </p>
+          </div>
+          <Link
+            href="/"
+            className="shrink-0 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-purple-700 transition hover:bg-purple-50 dark:text-purple-300 dark:hover:bg-purple-500/10"
+          >
+            Buka Absensi →
+          </Link>
+        </div>
+        <div className="mt-3 grid grid-cols-2 gap-2 text-xs">
+          <div className="rounded-xl bg-slate-50 p-2.5 dark:bg-white/5">
+            <div className="text-slate-500 dark:text-slate-400">Clock In</div>
+            <div className="mt-0.5 font-medium text-slate-900 dark:text-white">
+              {clockIn ? formatWibTime(clockIn) : "-"}
+            </div>
+          </div>
+          <div className="rounded-xl bg-slate-50 p-2.5 dark:bg-white/5">
+            <div className="text-slate-500 dark:text-slate-400">Clock Out</div>
+            <div className="mt-0.5 font-medium text-slate-900 dark:text-white">
+              {clockOut ? formatWibTime(clockOut) : "-"}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div className="glass p-5">
+        <div className="flex items-center gap-2">
+          <KeyRound className="h-5 w-5 text-purple-600 dark:text-purple-300" />
+          <h2 className="text-base font-bold text-slate-900 dark:text-white">Keamanan</h2>
+        </div>
+        <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
+          Ganti password akun Anda.
+        </p>
+        <div className="mt-4">
+          <PasswordForm />
         </div>
       </div>
     </div>

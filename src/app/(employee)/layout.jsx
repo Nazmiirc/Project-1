@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { Clock, History, KeyRound, LogOut, Shield, User } from "lucide-react";
+import { Clock, History, LogOut, Shield, User } from "lucide-react";
 import { useEffect, useState } from "react";
 import { authClient } from "@/lib/auth-client";
 
@@ -34,7 +34,6 @@ export default function EmployeeLayout({ children }) {
     { href: "/", label: "Absensi", icon: Clock },
     { href: "/history", label: "Riwayat", icon: History },
     { href: "/profile", label: "Profil", icon: User },
-    { href: "/password", label: "Kata Sandi", icon: KeyRound },
   ];
 
   return (
@@ -82,7 +81,7 @@ export default function EmployeeLayout({ children }) {
       </main>
 
       <nav className="fixed bottom-0 inset-x-0 glass-bar border-t border-slate-200 z-30 sm:static sm:max-w-lg sm:mx-auto sm:rounded-xl sm:border sm:mt-4">
-        <div className="grid grid-cols-4">
+        <div className="grid grid-cols-3">
           {navItems.map((item) => {
             const Icon = item.icon;
             const active = pathname === item.href;
