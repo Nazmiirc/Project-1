@@ -341,9 +341,9 @@ export default function AdminDashboardPage() {
                 Belum ada karyawan.
               </div>
             ) : (
-              <div className="max-h-[28rem] overflow-y-auto p-4">
+              <div className="max-h-[28rem] overscroll-contain overflow-y-auto p-4">
                 <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                  {employees.slice(0, 24).map((emp) => (
+                  {employees.map((emp) => (
                     <button
                       key={emp.id}
                       type="button"
@@ -372,11 +372,6 @@ export default function AdminDashboardPage() {
                     </button>
                   ))}
                 </div>
-                {employees.length > 24 && (
-                  <p className="mt-3 text-center text-xs text-slate-500">
-                    Menampilkan 24 dari {employees.length} karyawan.
-                  </p>
-                )}
               </div>
             )}
           </div>

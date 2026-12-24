@@ -1,5 +1,4 @@
 import "./globals.css";
-import ThemeToggle from "@/components/ui/ThemeToggle";
 
 const themeScript = `try{var t=localStorage.getItem("theme");var valid=t==="light"||t==="dark";var d=valid?t==="dark":matchMedia("(prefers-color-scheme: dark)").matches;var r=document.documentElement;r.dataset.theme=d?"dark":"light";r.style.colorScheme=d?"dark":"light";}catch(e){}`;
 
@@ -26,7 +25,6 @@ export default function RootLayout({ children }) {
         className="min-h-screen antialiased"
       >
         {children}
-        <ThemeToggle />
       </body>
     </html>
   );

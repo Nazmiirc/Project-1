@@ -19,6 +19,7 @@ import {
   Users,
 } from "lucide-react";
 import { authClient } from "@/lib/auth-client";
+import ThemeButton from "@/components/ui/ThemeButton";
 
 export default function AdminLayout({ children }) {
   const pathname = usePathname();
@@ -198,6 +199,9 @@ export default function AdminLayout({ children }) {
         </nav>
 
         <div className="relative p-3 border-t border-slate-200 dark:border-white/10">
+          <div className={`mb-2 flex ${collapsed ? "md:justify-center" : ""}`}>
+            <ThemeButton collapsed={collapsed} />
+          </div>
           <button
             type="button"
             onClick={handleLogout}
@@ -213,7 +217,7 @@ export default function AdminLayout({ children }) {
         </div>
       </aside>
 
-      <main key={pathname} className="flex-1 animate-slide-up p-4 md:p-6 overflow-x-auto">
+      <main key={pathname} className="flex-1 animate-fade-in p-4 md:p-6 overflow-x-auto">
         {children}
       </main>
     </div>

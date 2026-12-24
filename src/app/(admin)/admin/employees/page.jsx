@@ -1,7 +1,17 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { Download, KeyRound, Plus, Briefcase, ShieldCheck, Upload, X } from "lucide-react";
+import { Download, Expand, KeyRound, Plus, Briefcase, ShieldCheck, Upload, X } from "lucide-react";
+
+function initials(name) {
+  return String(name || "?")
+    .trim()
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((part) => part[0])
+    .join("")
+    .toUpperCase() || "?";
+}
 
 export default function AdminEmployeesPage() {
   const [employees, setEmployees] = useState([]);
@@ -25,6 +35,7 @@ export default function AdminEmployeesPage() {
   const [jobForm, setJobForm] = useState("");
   const [jobError, setJobError] = useState("");
   const [jobLoading, setJobLoading] = useState(false);
+  const [inspectTarget, setInspectTarget] = useState(null);
 
   const [form, setForm] = useState({
     nip: "",
@@ -272,8 +283,46 @@ export default function AdminEmployeesPage() {
                   <tr key={emp.id}>
                     <td className="px-4 py-3 font-mono text-xs">{emp.nip}</td>
                     <td className="px-4 py-3">
-                      <div className="font-medium text-slate-900">{emp.name}</div>
-                      <div className="text-xs text-slate-500">{emp.email}</div>
+                      <div className="flex items-center gap-3">
+                        <button
+                          type="button"
+                          onClick={() => setInspectTarget(emp)}
+                          title={`Lihat profil ${emp.name}`}
+                          className="relative grid h-10 w-10 shrink-0 place-items-center overflow-hidden rounded-full bg-gradient-to-br from-purple-600 to-indigo-600 text-xs font-semibold text-white"
+                        >
+                          <span className="absolute inset-0 grid place-items-center">
+                            {initials(emp.name)}
+                          </span>
+                          {emp.imageUrl && (
+                            <img
+                              src={emp.imageUrl}
+                              alt={`Foto ${emp.name}`}
+                              className="relative h-full w-full object-cover"
+                              onError={(e) => {
+                                e.currentTarget.style.display = "none";
+                              }}
+                            />
+                          )}
+                        </button>
+                        <div className="min-w-0">
+                          <button
+                            type="button"
+                            onClick={() => setInspectTarget(emp)}
+                            className="text-left"
+                          >
+                            <div className="font-medium text-slate-900">{emp.name}</div>
+                            <div className="text-xs text-slate-500">{emp.email}</div>
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setInspectTarget(emp)}
+                            className="mt-1 inline-flex items-center gap-1 text-[11px] font-medium text-purple-700 hover:underline dark:text-purple-300"
+                          >
+                            <Expand className="h-3 w-3" />
+                            Inspect foto
+                          </button>
+                        </div>
+                      </div>
                     </td>
                     <td className="px-4 py-3 text-xs text-slate-700 font-medium">
                       <div className="flex items-center gap-1.5">
@@ -360,6 +409,118 @@ export default function AdminEmployeesPage() {
           </div>
         )}
       </div>
+
+      {inspectTarget && (
+        <div
+          className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4"
+          onClick={() => setInspectTarget(null)}
+        >
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="inspect-profile-title"
+            className="glass w-full max-w-sm p-5"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-start justify-between gap-3">
+              <div className="flex min-w-0 items-center gap-3">
+                <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-2xl bg-gradient-to-br from-purple-600 to-indigo-600">
+                  <span className="absolute inset-0 grid place-items-center text-xl font-bold text-white">
+                    {initials(inspectTarget.name)}
+                  </span>
+                  {inspectTarget.imageUrl && (
+                    <img
+                      src={inspectTarget.imageUrl}
+                      alt={`Foto ${inspectTarget.name}`}
+                      className="relative h-full w-full object-cover"
+                      onError={(e) => {
+                        e.currentTarget.style.display = "none";
+                      }}
+                    />
+                  )}
+                </div>
+                <div className="min-w-0">
+                  <h3
+                    id="inspect-profile-title"
+                    className="text-base font-bold text-slate-900 dark:text-white"
+                  >
+                    {inspectTarget.name}
+                  </h3>
+                  <p className="text-xs text-slate-500 dark:text-slate-400">
+                    {inspectTarget.nip} · {inspectTarget.jobRoleName || "-"}
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setInspectTarget(null)}
+                aria-label="Tutup profil"
+                className="grid h-8 w-8 shrink-0 place-items-center rounded-xl border border-slate-200 text-slate-500 transition hover:bg-slate-100 dark:border-white/10 dark:text-slate-300 dark:hover:bg-white/10"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+
+            <div className="relative mt-4 min-h-[12rem] overflow-hidden rounded-2xl border border-slate-200 bg-slate-50 dark:border-white/10 dark:bg-white/5">
+              <div className="absolute inset-0 grid place-items-center p-4 text-center text-sm text-slate-500 dark:text-slate-400">
+                Foto tidak tersedia
+              </div>
+              {inspectTarget.imageUrl && (
+                <img
+                  src={inspectTarget.imageUrl}
+                  alt={`Foto ${inspectTarget.name}`}
+                  className="relative max-h-64 w-full object-cover"
+                  onError={(e) => {
+                    e.currentTarget.style.display = "none";
+                  }}
+                />
+              )}
+            </div>
+
+            <div className="mt-4 grid grid-cols-2 gap-2 text-xs">
+              <div className="rounded-xl bg-slate-50 p-2.5 dark:bg-white/5">
+                <div className="text-slate-500 dark:text-slate-400">Role</div>
+                <div className="mt-0.5 font-medium text-slate-900 dark:text-white">
+                  {inspectTarget.role === "super_admin"
+                    ? "Super Admin"
+                    : inspectTarget.role === "admin"
+                      ? "Admin"
+                      : "Employee"}
+                </div>
+              </div>
+              <div className="rounded-xl bg-slate-50 p-2.5 dark:bg-white/5">
+                <div className="text-slate-500 dark:text-slate-400">Status</div>
+                <div className="mt-0.5 font-medium text-slate-900 dark:text-white">
+                  {inspectTarget.isActive ? "Aktif" : "Nonaktif"}
+                </div>
+              </div>
+              <div className="rounded-xl bg-slate-50 p-2.5 dark:bg-white/5">
+                <div className="text-slate-500 dark:text-slate-400">Email</div>
+                <div className="mt-0.5 truncate font-medium text-slate-900 dark:text-white" title={inspectTarget.email}>
+                  {inspectTarget.email}
+                </div>
+              </div>
+              <div className="rounded-xl bg-slate-50 p-2.5 dark:bg-white/5">
+                <div className="text-slate-500 dark:text-slate-400">Wajib Kerja</div>
+                <div className="mt-0.5 font-medium text-slate-900 dark:text-white">
+                  {inspectTarget.workDurationMinutes} menit
+                </div>
+              </div>
+            </div>
+
+            {inspectTarget.bio ? (
+              <div className="mt-3 rounded-2xl bg-purple-50 p-3 dark:bg-purple-500/10">
+                <p className="text-xs font-semibold text-purple-900 dark:text-purple-200">Bio</p>
+                <p className="mt-1 whitespace-pre-wrap text-sm text-slate-700 dark:text-slate-300">
+                  {inspectTarget.bio}
+                </p>
+              </div>
+            ) : (
+              <p className="mt-3 text-xs text-slate-500">Belum ada bio.</p>
+            )}
+          </div>
+        </div>
+      )}
 
       {createOpen && (
         <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">

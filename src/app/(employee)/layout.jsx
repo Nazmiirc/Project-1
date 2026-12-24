@@ -5,6 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { Clock, History, LogOut, Shield, User } from "lucide-react";
 import { useEffect, useState } from "react";
 import { authClient } from "@/lib/auth-client";
+import ThemeButton from "@/components/ui/ThemeButton";
 
 export default function EmployeeLayout({ children }) {
   const pathname = usePathname();
@@ -63,6 +64,7 @@ export default function EmployeeLayout({ children }) {
                 Admin
               </Link>
             )}
+            <ThemeButton iconOnly />
             <button
               type="button"
               onClick={handleLogout}
