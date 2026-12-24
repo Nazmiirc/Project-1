@@ -145,7 +145,7 @@ export default function SelfieCapture({ onCapture, onCancel }) {
     return (
       <div className="bg-white rounded-3xl border border-slate-200 p-5 space-y-4">
         <div className="flex items-start gap-3">
-          <ShieldCheck className="w-6 h-6 text-teal-600 shrink-0 mt-0.5" />
+          <ShieldCheck className="w-6 h-6 text-purple-600 shrink-0 mt-0.5" />
           <div>
             <h3 className="font-semibold text-slate-900">Persetujuan Privasi (UU PDP)</h3>
             <p className="text-sm text-slate-600 mt-1">
@@ -166,7 +166,7 @@ export default function SelfieCapture({ onCapture, onCancel }) {
           <button
             type="button"
             onClick={() => setConsentGiven(true)}
-            className="px-4 py-2 rounded-lg bg-teal-700 text-white text-sm font-medium"
+            className="px-4 py-2 rounded-lg bg-purple-700 text-white text-sm font-medium"
           >
             Setuju & Buka Kamera
           </button>
@@ -191,7 +191,7 @@ export default function SelfieCapture({ onCapture, onCancel }) {
             <button
               type="button"
               onClick={handleSimulateDevPhoto}
-              className="px-3 py-1.5 rounded-md bg-teal-700 text-white text-xs font-medium"
+              className="px-3 py-1.5 rounded-md bg-purple-700 text-white text-xs font-medium"
             >
               Mode Dev: Gunakan Foto Simulasi
             </button>
@@ -212,7 +212,7 @@ export default function SelfieCapture({ onCapture, onCancel }) {
           type="button"
           disabled={!cameraReady}
           onClick={handleTakePhoto}
-          className="w-full py-3 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-medium text-sm flex items-center justify-center gap-2 disabled:opacity-50"
+          className="w-full py-3 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-medium text-sm flex items-center justify-center gap-2 disabled:opacity-50"
         >
           <Camera className="w-4 h-4" />
           Ambil Foto Selfie

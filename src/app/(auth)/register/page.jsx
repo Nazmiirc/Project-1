@@ -76,8 +76,8 @@ export default function RegisterPage() {
 
   return (
     <div className="relative min-h-screen flex items-center justify-center overflow-hidden px-4 py-10">
-      <div className="pointer-events-none absolute -top-24 -right-24 h-72 w-72 rounded-full bg-teal-300/40 blur-3xl" />
-      <div className="pointer-events-none absolute -bottom-24 -left-24 h-72 w-72 rounded-full bg-sky-300/40 blur-3xl" />
+      <div className="pointer-events-none absolute -top-24 -right-24 h-72 w-72 rounded-full bg-purple-300/40 blur-3xl" />
+      <div className="pointer-events-none absolute -bottom-24 -left-24 h-72 w-72 rounded-full bg-indigo-300/40 blur-3xl" />
 
       <div className="relative w-full max-w-md">
         <div className="glass p-6 sm:p-8">
@@ -89,7 +89,7 @@ export default function RegisterPage() {
               <ArrowLeft className="h-4 w-4" />
               Login
             </Link>
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-teal-50/80 px-2.5 py-1 text-xs font-medium text-teal-800">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-purple-50/80 px-2.5 py-1 text-xs font-medium text-purple-800">
               <UserPlus className="h-3.5 w-3.5" />
               Baru
             </span>

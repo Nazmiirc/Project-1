@@ -39,17 +39,26 @@ export default function EmployeeLayout({ children }) {
 
   return (
     <div className="min-h-screen bg-transparent pb-20 sm:pb-6">
-      <header className="glass-bar border-b border-slate-200 px-4 py-3 sticky top-0 z-30">
-        <div className="max-w-lg mx-auto flex items-center justify-between">
-          <div>
-            <div className="font-bold text-sm tracking-tight">Absensi Perusahaan</div>
-            {userName && <div className="text-xs text-slate-500">{userName}</div>}
+      <header className="glass-bar border-b border-purple-900/10 px-4 py-3 sticky top-0 z-30">
+        <div className="max-w-lg mx-auto flex items-center justify-between gap-3">
+          <div className="flex min-w-0 items-center gap-2.5">
+            <div className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-purple-600 to-indigo-600 text-white shadow-md shadow-purple-900/20">
+              <Clock className="h-4 w-4" />
+            </div>
+            <div className="min-w-0">
+              <div className="text-sm font-bold tracking-tight">Absensi Perusahaan</div>
+              {userName && (
+                <div className="truncate text-[11px] text-slate-500 dark:text-slate-400">
+                  {userName}
+                </div>
+              )}
+            </div>
           </div>
           <div className="flex items-center gap-2">
             {(role === "admin" || role === "super_admin") && (
               <Link
                 href="/admin"
-                className="px-2.5 py-1 rounded-md bg-teal-50 text-teal-800 text-xs font-medium flex items-center gap-1 hover:bg-teal-100"
+                className="px-2.5 py-1 rounded-md bg-purple-50 text-purple-800 text-xs font-medium flex items-center gap-1 hover:bg-purple-100"
               >
                 <Shield className="w-3.5 h-3.5" />
                 Admin
@@ -80,8 +89,10 @@ export default function EmployeeLayout({ children }) {
                 key={item.href}
                 href={item.href}
                 aria-current={active ? "page" : undefined}
-                className={`m-1.5 rounded-xl flex flex-col items-center py-2 text-xs font-medium ${
-                  active ? "bg-teal-50 text-teal-800" : "text-slate-500 hover:bg-slate-50"
+                className={`m-1.5 rounded-xl flex flex-col items-center py-2 text-xs font-medium transition ${
+                  active
+                    ? "bg-purple-100 text-purple-800 shadow-sm dark:bg-purple-500/20 dark:text-purple-200"
+                    : "text-slate-500 hover:bg-slate-50 dark:text-slate-400 dark:hover:bg-white/5"
                 }`}
               >
                 <Icon className={`w-5 h-5 mb-0.5 `} />

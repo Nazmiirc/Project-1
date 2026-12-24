@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import {
   AlertTriangle,
@@ -16,6 +17,16 @@ import CountdownTimer from "@/components/attendance/CountdownTimer";
 import QrScannerModal from "@/components/attendance/QrScannerModal";
 import StatusBadge from "@/components/ui/StatusBadge";
 import { formatWibTime, formatMinutesToHHMM } from "@/lib/time";
+
+function initials(name) {
+  return String(name || "?")
+    .trim()
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((part) => part[0])
+    .join("")
+    .toUpperCase() || "?";
+}
 
 function detectDeviceType() {
   if (typeof navigator === "undefined") return "desktop";
@@ -167,12 +178,36 @@ export default function EmployeeHomePage() {
 
   return (
     <div className="space-y-4">
-      <div className="px-1">
-        <p className="text-sm text-slate-500">{today}</p>
-        <h1 className="text-2xl font-bold">Halo, {user?.name}</h1>
-        <p className="text-sm text-slate-500 mt-1">
-          {user?.job_role?.name || "Jabatan belum ditentukan"}, NIP {user?.nip}. Wajib kerja {workHours} jam.
-        </p>
+      <div className="glass relative overflow-hidden p-5">
+        <div className="pointer-events-none absolute -right-12 -top-12 h-40 w-40 rounded-full bg-purple-400/20 blur-2xl" />
+        <div className="relative flex items-start gap-3">
+          <div className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-purple-600 to-indigo-600 text-lg font-bold text-white shadow-lg shadow-purple-900/20">
+            {initials(user?.name)}
+          </div>
+          <div className="min-w-0 flex-1">
+            <p className="text-[11px] font-medium uppercase tracking-wider text-purple-700 dark:text-purple-300">
+              {today}
+            </p>
+            <h1 className="mt-1 text-2xl font-bold text-slate-900 dark:text-white">
+              Halo, {user?.name}
+            </h1>
+            <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
+              {user?.job_role?.name || "Jabatan belum ditentukan"}, NIP {user?.nip} ·
+              Wajib kerja {workHours} jam
+            </p>
+          </div>
+        </div>
+        <div className="relative mt-4 flex items-center justify-between gap-3 border-t border-purple-900/10 pt-3 dark:border-white/10">
+          <p className="text-xs text-slate-500 dark:text-slate-400">
+            Absensi hari ini terpusat di bawah.
+          </p>
+          <Link
+            href="/profile"
+            className="rounded-lg px-2.5 py-1.5 text-xs font-semibold text-purple-700 transition hover:bg-purple-50 dark:text-purple-300 dark:hover:bg-purple-500/10"
+          >
+            Profil
+          </Link>
+        </div>
       </div>
 
       {error && (
@@ -235,7 +270,7 @@ export default function EmployeeHomePage() {
             onClick={handleClockOut}
             className={`btn ${
               canClockOutNow
-                ? "bg-teal-700 hover:bg-teal-800 text-white"
+                ? "bg-purple-700 hover:bg-purple-800 text-white"
                 : "bg-slate-200 text-slate-500 cursor-not-allowed"
             }`}
           >
@@ -296,7 +331,7 @@ export default function EmployeeHomePage() {
           <ol className="space-y-3">
             {steps.map((text, i) => (
               <li key={text} className="flex items-center gap-3 text-sm text-slate-700">
-                <span className="w-7 h-7 shrink-0 rounded-full bg-teal-50 text-teal-800 font-bold flex items-center justify-center">
+                <span className="w-7 h-7 shrink-0 rounded-full bg-purple-50 text-purple-800 font-bold flex items-center justify-center">
                   {i + 1}
                 </span>
                 {text}
@@ -305,7 +340,7 @@ export default function EmployeeHomePage() {
           </ol>
 
           {qrMode !== "off" && (
-            <button type="button" onClick={() => setQrModalOpen(true)} className="btn border-2 border-teal-700 text-teal-800">
+            <button type="button" onClick={() => setQrModalOpen(true)} className="btn border-2 border-purple-700 text-purple-800">
               <QrCode className="w-5 h-5" />
               {qrToken ? "QR tersimpan, scan ulang" : "Scan QR gedung"}
             </button>
@@ -315,7 +350,7 @@ export default function EmployeeHomePage() {
             type="button"
             disabled={submitting || needQr}
             onClick={() => setShowCamera(true)}
-            className="btn bg-teal-700 hover:bg-teal-800 text-white disabled:bg-slate-200 disabled:text-slate-500"
+            className="btn bg-purple-700 hover:bg-purple-800 text-white disabled:bg-slate-200 disabled:text-slate-500"
           >
             <LogIn className="w-5 h-5" />
             {submitting ? "Mengirim absen..." : "Absen Masuk"}

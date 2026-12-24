@@ -130,7 +130,7 @@ export default function SuperSettingsPage() {
 
         <button
           type="submit"
-          className="w-full py-2.5 rounded-xl bg-teal-700 text-white text-sm font-medium"
+          className="w-full py-2.5 rounded-xl bg-purple-700 text-white text-sm font-medium"
         >
           Simpan Pengaturan
         </button>

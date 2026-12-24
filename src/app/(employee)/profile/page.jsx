@@ -169,7 +169,7 @@ export default function ProfilePage() {
         {(profile?.role === "admin" || profile?.role === "super_admin") && (
           <Link
             href="/admin"
-            className="rounded-lg px-2 py-1 text-sm font-medium text-teal-700 transition hover:bg-white/60"
+            className="rounded-lg px-2 py-1 text-sm font-medium text-purple-700 transition hover:bg-white/60"
           >
             Panel Admin
           </Link>
@@ -201,7 +201,7 @@ export default function ProfilePage() {
                   className="h-full w-full object-cover"
                 />
               ) : (
-                <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-teal-600 to-teal-800 text-3xl font-bold text-white">
+                <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-purple-600 to-purple-800 text-3xl font-bold text-white">
                   {initials(profile?.name)}
                 </div>
               )}
@@ -209,7 +209,7 @@ export default function ProfilePage() {
             <button
               type="button"
               onClick={() => inputRef.current?.click()}
-              className="absolute -bottom-2 -right-2 rounded-full bg-teal-700 p-2 text-white shadow-lg transition hover:bg-teal-800 active:scale-95"
+              className="absolute -bottom-2 -right-2 rounded-full bg-purple-700 p-2 text-white shadow-lg transition hover:bg-purple-800 active:scale-95"
               title="Ubah foto profil"
             >
               <Camera className="h-4 w-4" />
@@ -270,7 +270,7 @@ export default function ProfilePage() {
                 type="button"
                 onClick={onSaveBio}
                 disabled={savingBio}
-                className="inline-flex items-center gap-2 rounded-xl bg-slate-900 px-3.5 py-2 text-sm font-semibold text-white transition hover:bg-teal-900 disabled:opacity-60"
+                className="inline-flex items-center gap-2 rounded-xl bg-slate-900 px-3.5 py-2 text-sm font-semibold text-white transition hover:bg-purple-900 disabled:opacity-60"
               >
                 {savingBio ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
                 Simpan Bio

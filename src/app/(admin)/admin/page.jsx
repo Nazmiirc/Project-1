@@ -65,12 +65,17 @@ export default function AdminDashboardPage() {
       </div>
 
       {loading ? (
-        <div className="p-8 glass-soft text-center text-sm text-slate-500">
-          Memuat data dashboard...
+        <div className="grid grid-cols-2 lg:grid-cols-5 gap-4">
+          {Array.from({ length: 5 }).map((_, i) => (
+            <div key={i} className="glass-soft p-4 space-y-3">
+              <div className="skeleton h-3 w-16" />
+              <div className="skeleton h-7 w-20" />
+            </div>
+          ))}
         </div>
       ) : (
         <>
-          <div className="grid grid-cols-2 lg:grid-cols-5 gap-4">
+          <div className="stagger grid grid-cols-2 lg:grid-cols-5 gap-4">
             <div className="glass-soft p-4">
               <div className="flex items-center justify-between text-xs text-slate-500">
                 <span>Total Karyawan</span>
@@ -88,11 +93,11 @@ export default function AdminDashboardPage() {
             </div>
 
             <div className="glass-soft p-4">
-              <div className="flex items-center justify-between text-xs text-teal-600 font-medium">
+              <div className="flex items-center justify-between text-xs text-purple-600 font-medium">
                 <span>Sedang Bekerja (OPEN)</span>
                 <Clock className="w-4 h-4" />
               </div>
-              <div className="text-2xl font-bold text-teal-700 mt-1">{s.open ?? 0}</div>
+              <div className="text-2xl font-bold text-purple-700 mt-1">{s.open ?? 0}</div>
             </div>
 
             <div className="glass-soft border-rose-200 p-4">
@@ -128,7 +133,7 @@ export default function AdminDashboardPage() {
               </h2>
               <Link
                 href="/admin/attendances?status=INCOMPLETE"
-                className="text-xs text-teal-600 hover:underline font-medium"
+                className="text-xs text-purple-600 hover:underline font-medium"
               >
                 Kelola di Monitoring →
               </Link>

@@ -1,7 +1,7 @@
 "use client";
 
 const BADGE_MAP = {
-  OPEN: { label: "Sedang Bekerja", cls: "bg-teal-100 text-teal-800 border-teal-200" },
+  OPEN: { label: "Sedang Bekerja", cls: "bg-purple-100 text-purple-800 border-purple-200" },
   PRESENT: { label: "Hadir", cls: "bg-emerald-100 text-emerald-800 border-emerald-200" },
   INCOMPLETE: { label: "Belum Absen Pulang", cls: "bg-rose-100 text-rose-800 border-rose-200" },
   UNDER_HOURS: { label: "Kurang Jam", cls: "bg-amber-100 text-amber-800 border-amber-200" },

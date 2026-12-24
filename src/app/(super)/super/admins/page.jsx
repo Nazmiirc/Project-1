@@ -59,7 +59,7 @@ export default function SuperAdminsPage() {
       </div>
 
       {msg && (
-        <div className="p-3 rounded-lg bg-teal-50 border border-teal-200 text-teal-800 text-sm">
+        <div className="p-3 rounded-lg bg-purple-50 border border-purple-200 text-purple-800 text-sm">
           {msg}
         </div>
       )}
@@ -107,7 +107,7 @@ export default function SuperAdminsPage() {
           <option value="admin">Admin</option>
           <option value="super_admin">Super Admin</option>
         </select>
-        <button type="submit" className="px-3 py-1.5 rounded-lg bg-teal-700 text-white text-sm font-medium">
+        <button type="submit" className="px-3 py-1.5 rounded-lg bg-purple-700 text-white text-sm font-medium">
           + Tambah Admin
         </button>
       </form>

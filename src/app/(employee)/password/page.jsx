@@ -103,7 +103,7 @@ export default function EmployeePasswordPage() {
         <button
           type="submit"
           disabled={loading}
-          className="w-full py-2.5 rounded-xl bg-teal-700 text-white text-sm font-medium disabled:opacity-50"
+          className="w-full py-2.5 rounded-xl bg-purple-700 text-white text-sm font-medium disabled:opacity-50"
         >
           {loading ? "Menyimpan..." : "Simpan Password Baru"}
         </button>
